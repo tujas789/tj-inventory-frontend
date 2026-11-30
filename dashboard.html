@@ -309,6 +309,7 @@
     .txn-icon.receive { background: var(--green-bg); color: var(--green-ink); }
     .txn-icon.issue   { background: var(--blue-bg);  color: var(--blue-ink); }
     .txn-icon.count   { background: var(--yellow-bg);color: var(--yellow-ink); }
+    .txn-icon.void    { background: var(--red-bg);   color: var(--red-ink); }
     .txn-body { flex: 1; min-width: 0; }
     .txn-product { font-size: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .txn-detail  { font-size: 11px; color: var(--muted); }
@@ -465,7 +466,7 @@
         ใกล้หมดอายุ
       </div>
       <div class="kpi-value" id="kpiWarn">—</div>
-      <div class="kpi-sub" id="kpiWarnSub">ล็อต ≤ 60 วัน</div>
+      <div class="kpi-sub" id="kpiWarnSub">—</div>
     </div>
 
     <!-- Expired -->
@@ -479,30 +480,11 @@
     </div>
   </div>
 
-  <!-- ── Stock + Expiry cols ── -->
+  <!-- ── [T-088] ต้องจัดการ (บนสุด): ล็อตใกล้หมดอายุ + ชนิดที่หมดสต๊อก ── -->
   <div class="cols">
 
-    <!-- Stock by product -->
-    <div class="panel reveal" style="--delay:80ms">
-      <div class="panel-head">
-        <span class="panel-title">สต๊อกแยกชนิด</span>
-        <button class="panel-action" onclick="loadStock()">
-          <span>🔄</span> รีเฟรช
-        </button>
-      </div>
-      <div class="search-wrap">
-        <input class="search-input" type="search" placeholder="ค้นหาชนิดน้ำยา..." id="stockSearch" oninput="filterStockTable()">
-      </div>
-      <div id="stockTableWrap">
-        <div class="empty-state">
-          <i>⏳</i>
-          กำลังโหลดข้อมูล...
-        </div>
-      </div>
-    </div>
-
     <!-- Expiring lots -->
-    <div class="panel reveal" style="--delay:160ms">
+    <div class="panel reveal" style="--delay:80ms">
       <div class="panel-head">
         <span class="panel-title">ล็อตใกล้หมดอายุ</span>
         <span class="tag" id="expiryCountTag">—</span>
@@ -515,6 +497,39 @@
       </div>
     </div>
 
+    <!-- Out of stock (0 ชิ้น) — เกณฑ์ "เหลือน้อย" อยู่ที่ Discord (Config notify_low_stock_threshold) -->
+    <div class="panel reveal" style="--delay:160ms">
+      <div class="panel-head">
+        <span class="panel-title">หมดสต๊อก</span>
+        <span class="tag" id="outCountTag">—</span>
+      </div>
+      <div id="outOfStockWrap">
+        <div class="empty-state">
+          <i>⏳</i>
+          กำลังโหลดข้อมูล...
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Stock by product (full width) ── -->
+  <div class="panel reveal" style="--delay:0ms; margin-top:24px;">
+    <div class="panel-head">
+      <span class="panel-title">สต๊อกแยกชนิด</span>
+      <button class="panel-action" onclick="loadOverview()">
+        <span>🔄</span> รีเฟรช
+      </button>
+    </div>
+    <div class="search-wrap">
+      <input class="search-input" type="search" placeholder="ค้นหาชนิดน้ำยา..." id="stockSearch" oninput="filterStockTable()">
+    </div>
+    <div id="stockTableWrap">
+      <div class="empty-state">
+        <i>⏳</i>
+        กำลังโหลดข้อมูล...
+      </div>
+    </div>
   </div>
 
   <hr class="divider reveal">
@@ -544,104 +559,15 @@
 
 </main>
 
+<!-- [T-088] ใช้ API layer กลางร่วมกับหน้าแอป (สวิตช์ ?backend= · ?demo · timeout มาด้วย) -->
+<script src="app-text.js?v=20260923b"></script>
+<script src="api.js?v=20261130c"></script>
 <script>
-/* ───────────────────────────────────────────
-   CONFIG — เปลี่ยน API_URL ให้ตรงกับ index.html
-   ─────────────────────────────────────────── */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxpmNPzFf3s4CGMdXlEUpk_b0L6tkYxEg8sSYl7TR5yVCT16w5yCH2CXDPogF-DpjJZ/exec';
-const IS_DEMO  = /[?&]demo(=|&|$)/.test(location.search);
-
-// [T-080] เพดานเวลาเดียวกับ api.js (API_TIMEOUT_GET) — เน็ตหลุดกลางคันแล้ว fetch ไม่จบ = ค้าง "กำลังโหลด" ตลอดกาล
-//   หน้านี้ไม่ได้โหลด api.js (มี demo/ข้อมูลของตัวเอง) เลยเขียนแยก — หน้านี้อ่านอย่างเดียว ลองใหม่ได้เสมอ
-const API_TIMEOUT_GET = 30000;
-function apiGet(action, params) {
-  if (IS_DEMO) return demoCall(action, params || {});
-  const q = new URLSearchParams(Object.assign({ action }, params || {}));
-  if (typeof AbortController === 'undefined') return fetch(API_URL + '?' + q.toString()).then(r => r.json());
-  const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), API_TIMEOUT_GET);
-  return fetch(API_URL + '?' + q.toString(), { signal: ac.signal })
-    .then(r => r.json())
-    .catch(e => {
-      if (e && e.name === 'AbortError') throw new Error('หมดเวลารอ ' + (API_TIMEOUT_GET / 1000) + ' วินาที (เน็ตช้า/หลุด) — กด refresh เพื่อลองใหม่');
-      throw e;
-    })
-    .finally(() => clearTimeout(timer));
-}
-
-/* ──────────────────────────────
-   DEMO DATA (เปิดด้วย ?demo)
-   ────────────────────────────── */
-function demoCall(action, params) {
-  const today = new Date();
-  const ymd = d => d.toISOString().split('T')[0];
-  const addDays = n => { const d = new Date(today); d.setDate(d.getDate() + n); return ymd(d); };
-
-  const handlers = {
-    stockByProduct() {
-      return { ok: true, total: 47, rows: [
-        { product_id: 'P0001', name: 'น้ำยาล้างคราบ A', in_stock: 13, unit_of_measure: 'ขวด' },
-        { product_id: 'P0002', name: 'น้ำยาเคลือบเงา B', in_stock: 8,  unit_of_measure: 'แกลลอน' },
-        { product_id: 'P0003', name: 'น้ำยาทำความสะอาดท่อ', in_stock: 20, unit_of_measure: 'ลัง' },
-        { product_id: 'P0004', name: 'สารป้องกันสนิม C2X', in_stock: 6,  unit_of_measure: 'ขวด' },
-        { product_id: 'P0005', name: 'น้ำยาขัดพื้น Pro',   in_stock: 0,  unit_of_measure: 'ถัง' },
-      ]};
-    },
-    stockByLot({ product_id }) {
-      const map = {
-        P0001: [
-          { lot_id:'L00012', lot_no:'LOT-2026-A', expiry_date: addDays(8),   in_stock: 5 },
-          { lot_id:'L00020', lot_no:'LOT-2027-B', expiry_date: addDays(310), in_stock: 8 },
-        ],
-        P0002: [
-          { lot_id:'L00005', lot_no:'LOT-2025-X', expiry_date: addDays(-10), in_stock: 8 },
-        ],
-        P0003: [
-          { lot_id:'L00031', lot_no:'LOT-2026-C', expiry_date: addDays(180), in_stock: 20 },
-        ],
-        P0004: [
-          { lot_id:'L00045', lot_no:'LOT-2026-D', expiry_date: addDays(55),  in_stock: 6 },
-        ],
-      };
-      return { ok: true, lots: map[product_id] || [] };
-    },
-    expiringLots() {
-      return { ok: true, warn_days: 60, expired_count: 1, warn_count: 2, rows: [
-        { product_name: 'น้ำยาเคลือบเงา B',   lot_no: 'LOT-2025-X', expiry_date: addDays(-10), in_stock: 8,  days_left: -10, level: 'expired' },
-        { product_name: 'น้ำยาล้างคราบ A',    lot_no: 'LOT-2026-A', expiry_date: addDays(8),   in_stock: 5,  days_left: 8,   level: 'warn'    },
-        { product_name: 'สารป้องกันสนิม C2X', lot_no: 'LOT-2026-D', expiry_date: addDays(55),  in_stock: 6,  days_left: 55,  level: 'warn'    },
-      ]};
-    },
-    getRecentTransactions() {
-      const now = new Date();
-      const t = (minsAgo, type, product, bc, user) => ({
-        txn_id: 'T' + Math.floor(Math.random()*999999).toString().padStart(8,'0'),
-        type, product_name: product, unit_barcode: bc, user,
-        timestamp: new Date(now - minsAgo*60000).toISOString(),
-        qty: 1,
-      });
-      return { ok: true, transactions: [
-        t(3,   'issue',   'น้ำยาล้างคราบ A',    '00000031', 'สมชาย'),
-        t(12,  'issue',   'น้ำยาเคลือบเงา B',   '00000028', 'สมชาย'),
-        t(45,  'receive', 'สารป้องกันสนิม C2X', '00000045', 'admin'),
-        t(90,  'issue',   'น้ำยาล้างคราบ A',    '00000029', 'สมชาย'),
-        t(130, 'receive', 'น้ำยาทำความสะอาดท่อ','00000040', 'admin'),
-        t(200, 'issue',   'น้ำยาเคลือบเงา B',   '00000021', 'สมชาย'),
-        t(300, 'count',   'ทั้งหมด',             '',         'admin'),
-      ]};
-    },
-  };
-  return new Promise(resolve => setTimeout(() => {
-    const h = handlers[action];
-    resolve(h ? h(params) : { ok: false, error: 'demo: unknown ' + action });
-  }, 220));
-}
-
 /* ──────────────────────────────
    STATE
    ────────────────────────────── */
 let stockRows   = [];
-let lotCache    = {};   // product_id → lots[]
+let lotCache    = {};   // product_id → ผล stockByLot ทั้งก้อน (lots + warn_days)
 
 /* ──────────────────────────────
    KPI
@@ -660,22 +586,65 @@ function updateKPI(stockRes, expiryRes) {
     expiredEl.textContent = expiryRes.expired_count ?? '—';
     if (expiryRes.expired_count > 0) expiredEl.style.color = 'var(--red-ink)';
     if (expiryRes.warn_count    > 0) warnEl.style.color    = 'var(--yellow-ink)';
+    if (expiryRes.warn_days != null) document.getElementById('kpiWarnSub').textContent = 'ล็อต ≤ ' + expiryRes.warn_days + ' วัน';   // [T-088] เกณฑ์จาก Config
   }
 }
 
 /* ──────────────────────────────
    STOCK TABLE
    ────────────────────────────── */
-function loadStock() {
+// [T-088] สต๊อก + หมดอายุ + KPI โหลดพร้อมกันรอบเดียว — KPI กับรายการใช้ข้อมูลก้อนเดียวกัน (เดิมขอ expiringLots 2 รอบ)
+//   ฝั่งไหนล้ม ฝั่งนั้นขึ้น error ของตัวเอง อีกฝั่งยังโชว์ได้
+function loadOverview() {
+  lotCache = {};   // รีเฟรช = ล็อตที่เคยกางต้องโหลดใหม่ (ไม่งั้นโชว์ยอดเก่า)
   document.getElementById('stockTableWrap').innerHTML = skeletonRows(5);
-  apiGet('stockByProduct')
-    .then(res => {
-      if (!res || !res.ok) { showError('stockTableWrap', res?.error); return; }
-      stockRows = res.rows || [];
+  // stockByProduct ไม่มีหน่วยนับ → ขอ getProducts มาจับคู่ (หน่วยโหลดไม่ได้ = โชว์ — แต่ตารางยังขึ้น)
+  const stockP = Promise.all([apiGet('stockByProduct'), apiGet('getProducts').catch(() => null)])
+    .then(([res, prod]) => {
+      if (!res || !res.ok) { stockFailed(res?.error); return null; }
+      const uom = {};
+      ((prod && prod.ok && prod.products) || []).forEach(p => { uom[p.product_id] = p.unit_of_measure; });
+      stockRows = (res.rows || []).map(r => Object.assign({ unit_of_measure: uom[r.product_id] }, r));
       renderStockTable(stockRows);
-      apiGet('expiringLots').then(er => updateKPI(res, er)).catch(() => updateKPI(res, null));
+      renderOutOfStock(stockRows);
+      return res;
     })
-    .catch(e => showError('stockTableWrap', e.message));
+    .catch(e => { stockFailed(e.message); return null; });
+  const expiryP = apiGet('expiringLots')
+    .then(res => {
+      if (!res || !res.ok) { showError('expiryListWrap', res?.error); return null; }
+      renderExpiryList(res);
+      return res;
+    })
+    .catch(e => { showError('expiryListWrap', e.message); return null; });
+  return Promise.all([stockP, expiryP]).then(([st, ex]) => { updateKPI(st, ex); updateTimestamp(); });
+}
+
+// ตาราง + กล่องหมดสต๊อกพึ่งข้อมูลก้อนเดียวกัน → ล้มก็ต้องบอกทั้งคู่ (ไม่งั้นกล่องค้าง "กำลังโหลด")
+function stockFailed(msg) {
+  showError('stockTableWrap', msg);
+  showError('outOfStockWrap', msg);
+  document.getElementById('outCountTag').textContent = '—';
+}
+
+// [T-088] ชนิดที่เหลือ 0 ชิ้น (active เท่านั้น — stockByProduct กรองชนิดที่ปิดออกให้แล้ว)
+function renderOutOfStock(rows) {
+  const out = rows.filter(r => Number(r.in_stock) === 0);
+  const tag = document.getElementById('outCountTag');
+  tag.textContent = out.length ? out.length + ' ชนิด' : 'ปกติ';
+  tag.style.background = out.length ? 'var(--red-bg)' : 'var(--green-bg)';
+  tag.style.color      = out.length ? 'var(--red-ink)' : 'var(--green-ink)';
+  tag.style.border     = 'none';
+  document.getElementById('outOfStockWrap').innerHTML = out.length
+    ? out.map(r => `
+      <div class="expiry-item">
+        <div>
+          <div class="expiry-name">${esc(r.name)}</div>
+          <div class="expiry-meta">${esc(r.product_id)}${r.unit_of_measure ? ' · ' + esc(r.unit_of_measure) : ''}</div>
+        </div>
+        <span class="expiry-badge expired">0 ชิ้น</span>
+      </div>`).join('')
+    : `<div class="empty-state"><i>✅</i>ทุกชนิดยังมีของ</div>`;
 }
 
 function renderStockTable(rows) {
@@ -748,20 +717,22 @@ function toggleLots(pid, rowIdx) {
   apiGet('stockByLot', { product_id: pid })
     .then(res => {
       if (!res || !res.ok) { lotInner.innerHTML = `<div class="empty-state" style="padding:8px 0;font-size:11px;color:var(--red-ink);">โหลดไม่ได้: ${esc(res?.error||'')}</div>`; return; }
-      lotCache[pid] = res.lots || [];
+      lotCache[pid] = res;   // [T-088] เก็บทั้งก้อน — ต้องใช้ warn_days (เกณฑ์จาก Config) ตอนวาดป้าย
       renderLotInner(lotInner, lotCache[pid]);
     })
     .catch(e => { lotInner.innerHTML = `<div class="empty-state" style="padding:8px 0;font-size:11px;">ผิดพลาด: ${esc(e.message)}</div>`; });
 }
 
-function renderLotInner(el, lots) {
+function renderLotInner(el, res) {
+  const lots = res.lots || [];
+  const warn = res.warn_days != null ? Number(res.warn_days) : 60;
   if (!lots.length) { el.innerHTML = `<div class="empty-state" style="padding:8px 0;font-size:11px;">— ไม่มีล็อต —</div>`; return; }
   el.innerHTML = lots.map(l => {
     const dl = daysLeft(l.expiry_date);
     let badge = '';
     if (dl !== null) {
       if      (dl <  0)  badge = `<span class="expiry-badge expired">หมดอายุ ${Math.abs(dl)} วัน</span>`;
-      else if (dl <= 60) badge = `<span class="expiry-badge warn">เหลือ ${dl} วัน</span>`;
+      else if (dl <= warn) badge = `<span class="expiry-badge warn">เหลือ ${dl} วัน</span>`;
       else               badge = `<span style="font-size:10px;color:var(--muted)">เหลือ ${dl} วัน</span>`;
     }
     return `<div class="lot-line">
@@ -794,15 +765,6 @@ function filterStockTable() {
 /* ──────────────────────────────
    EXPIRY LIST
    ────────────────────────────── */
-function loadExpiry() {
-  apiGet('expiringLots')
-    .then(res => {
-      if (!res || !res.ok) { showError('expiryListWrap', res?.error); return; }
-      renderExpiryList(res);
-    })
-    .catch(e => showError('expiryListWrap', e.message));
-}
-
 function renderExpiryList(res) {
   const tag = document.getElementById('expiryCountTag');
   const total = (res.expired_count || 0) + (res.warn_count || 0);
@@ -845,32 +807,38 @@ function loadTransactions() {
     .catch(e => showError('txnListWrap', e.message));
 }
 
+// [T-088] ทุก type ที่ server เขียนลง Transaction จริง (write.sql / 03_issue · 13_admin.gs)
+const TXN_TYPES = {
+  receive: { cls: 'receive', icon: '🧺', label: 'รับเข้า' },
+  issue:   { cls: 'issue',   icon: '🫗', label: 'เบิกจ่าย' },
+  unissue: { cls: 'count',   icon: '↩️', label: 'คืนสต๊อก' },
+  void:    { cls: 'void',    icon: '🚫', label: 'ยกเลิก' },
+  purge:   { cls: 'void',    icon: '🗑️', label: 'ลบชนิด' },
+};
+
 function renderTransactions(list) {
   if (!list.length) {
     document.getElementById('txnListWrap').innerHTML =
       `<div class="empty-state"><i>📭</i>ยังไม่มีรายการ</div>`;
     return;
   }
-  const icons = {
-    receive: { cls: 'receive', icon: '🧺' },
-    issue:   { cls: 'issue',   icon: '🫗' },
-    count:   { cls: 'count',   icon: '🏷️' },
-  };
-  const labels = { receive: 'รับเข้า', issue: 'เบิกจ่าย', count: 'เช็คสต๊อก' };
-
   document.getElementById('txnListWrap').innerHTML = list.map(t => {
-    const ic = icons[t.type] || icons.count;
+    const ty = TXN_TYPES[t.type] || { cls: 'count', icon: '🏷️', label: esc(t.type) };
     const relTime = relativeTime(t.timestamp);
+    // รับเข้า/ลบชนิด = แถวเดียวหลายกล่อง (ไม่มี barcode เดี่ยว) → บอกจำนวนแทน
+    const what = t.unit_barcode
+      ? `· <span style="font-family:var(--font-mono);font-size:10px;">${esc(t.unit_barcode)}</span>`
+      : (Number(t.qty) > 0 ? `· ${Number(t.qty)} ชิ้น` : '');
     return `
       <div class="txn-item">
-        <div class="txn-icon ${ic.cls}">
-          <span style="font-size:13px; font-style:normal;">${ic.icon}</span>
+        <div class="txn-icon ${ty.cls}">
+          <span style="font-size:13px; font-style:normal;">${ty.icon}</span>
         </div>
         <div class="txn-body">
           <div class="txn-product">${esc(t.product_name || '—')}</div>
           <div class="txn-detail">
-            ${labels[t.type] || esc(t.type)}
-            ${t.unit_barcode ? `· <span style="font-family:var(--font-mono);font-size:10px;">${esc(t.unit_barcode)}</span>` : ''}
+            ${ty.label}
+            ${what}
             · ${esc(t.user || '—')}
           </div>
         </div>
@@ -883,12 +851,6 @@ function renderTransactions(list) {
 /* ──────────────────────────────
    HELPERS
    ────────────────────────────── */
-// [T-045] escape ครบ 5 ตัว (& < > " ') ให้ตรงกับ api.js — กัน attribute injection/XSS
-// เดิม escape แค่ &<> → ค่าที่ฉีดเข้า attribute (data-name/onclick/id) ที่มี " หรือ ' แหก attribute ได้
-function esc(s) {
-  return String(s == null ? '' : s)
-    .replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
 function daysLeft(dateStr) {
   if (!dateStr) return null;
   const t = Date.parse(dateStr + 'T00:00:00Z');
@@ -942,22 +904,10 @@ document.querySelectorAll('.reveal').forEach(el => {
 });
 
 /* ──────────────────────────────
-   DEMO BANNER
-   ────────────────────────────── */
-if (IS_DEMO) {
-  const banner = document.createElement('div');
-  banner.textContent = 'โหมดทดลอง — ข้อมูลตัวอย่าง';
-  banner.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:200;background:var(--dan);color:#fff;border:1px solid var(--border);font-size:11px;font-weight:500;padding:6px 14px;border-radius:9999px;font-family:var(--font-mono);';
-  document.body.appendChild(banner);
-}
-
-/* ──────────────────────────────
    INIT
    ────────────────────────────── */
 window.addEventListener('DOMContentLoaded', () => {
-  updateTimestamp();
-  loadStock();
-  loadExpiry();
+  loadOverview();
   loadTransactions();
 });
 </script>

@@ -23,6 +23,17 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxpmNPzFf3s4CGMdXlEUpk_
    ============================================================ */
 const IS_DEMO = /[?&]demo(=|&|$)/.test(location.search) || /PASTE_EXEC_URL/.test(API_URL);
 
+/* [T-086 · ADR-0007] Supabase — ทุก action วิ่งผ่าน public.api(action, params) ทางเดียว
+   anon key เปิดเผยได้โดยออกแบบ: ตารางอยู่ schema app (ไม่เปิดทาง REST) + RLS + grant แค่ฟังก์ชัน api
+   ▼▼▼ วาง Project URL + anon key จริง (Supabase → Project Settings → API) ▼▼▼ */
+const SUPABASE_URL = 'https://qqsejcikxztmndvwcypl.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_c7ZfeWbRoW-9g3AIzIj1sg_iXJcufhF';   // publishable key (ไม่ใช่ JWT) — ส่งเป็น Bearer ได้ ทดสอบ 2026-11-30
+/* ▲▲▲ ────────────────────────────────────────────────────────── ▲▲▲
+   backend ที่ผู้ใช้จริงใช้ = BACKEND_DEFAULT · วัน cutover (T-089) แก้บรรทัดนี้บรรทัดเดียวเป็น 'supabase'
+   ?backend=supabase / ?backend=gas ท้าย URL = ลองอีกฝั่งบนเครื่องตัวเองโดยไม่กระทบคนอื่น */
+const BACKEND_DEFAULT = 'supabase';
+const BACKEND = (location.search.match(/[?&]backend=(gas|supabase)(&|$)/) || [])[1] || BACKEND_DEFAULT;
+
 // GET = อ่าน (action + params ผ่าน query) | POST = เขียน (JSON body)
 // ★ ไม่ตั้ง Content-Type เอง → body กลายเป็น text/plain → เป็น "simple request" → ไม่มี CORS preflight
 //   (เคล็ดลับนี้คือกุญแจให้ fetch คุย Apps Script ได้โดยไม่ติด CORS — ดู BactBud)
@@ -66,8 +77,17 @@ function _fetchTimeout(url, opts, ms, action){
     .then(res=>{ clearTimeout(timer); return res; }, e=>{ clearTimeout(timer); throw e; });
 }
 
+// [T-086] Supabase: POST {action, params} ไป rpc/api · ต้องมี Content-Type json (PostgREST ไม่รับ text/plain)
+//   = มี CORS preflight ต่างจาก Apps Script — Supabase ตอบ preflight ให้เอง
+function _supabaseApi(action, params, ms){
+  return _fetchTimeout(SUPABASE_URL+'/rest/v1/rpc/api', {method:'POST',
+    headers:{'Content-Type':'application/json', apikey:SUPABASE_ANON_KEY, Authorization:'Bearer '+SUPABASE_ANON_KEY},
+    body:JSON.stringify({action, params})}, ms, action);
+}
+
 function apiGet(action, params){
   if(IS_DEMO) return DEMO.call(action, params||{});
+  if(BACKEND==='supabase') return _supabaseApi(action, params||{}, API_TIMEOUT_GET);
   const q=new URLSearchParams(Object.assign({action}, params||{}));
   return _fetchTimeout(API_URL+'?'+q.toString(), null, API_TIMEOUT_GET, action);
 }
@@ -75,8 +95,11 @@ function apiPost(payload){
   if(IS_DEMO) return DEMO.call(payload.action, payload);
   // [T-014] แนบ session token อัตโนมัติ + token ตาย (auth:false) → เด้งกลับหน้า login จุดเดียว
   if(CURRENT && CURRENT.token && !payload.token) payload.token = CURRENT.token;
-  return _fetchTimeout(API_URL, {method:'POST', body:JSON.stringify(payload)}, API_TIMEOUT_POST, payload.action)
-    .then(res=>{ if(res && res.auth===false) forceRelogin(); return res; });
+  // Supabase รับ {action, params} แยกกัน · payload ของ app.js เป็นก้อนแบน {action, ...ฟิลด์} → แยก action ออก
+  let req;
+  if(BACKEND==='supabase'){ const {action, ...params} = payload; req = _supabaseApi(action, params, API_TIMEOUT_POST); }
+  else req = _fetchTimeout(API_URL, {method:'POST', body:JSON.stringify(payload)}, API_TIMEOUT_POST, payload.action);
+  return req.then(res=>{ if(res && res.auth===false) forceRelogin(); return res; });
 }
 
 /* ===== DEMO dispatcher (ทำงานเมื่อ IS_DEMO) — ข้อมูลตัวอย่างปลอมใน memory =====
@@ -171,6 +194,17 @@ const DEMO = (function(){
       const jobs=printJobs.map(j=>({...j, unit_barcodes:j.unit_barcodes.slice(), product_name:nameOf(j.product_id), lot_no:lotNoOf(j.lot_id), expiry_date:expOf(j.lot_id)}))
         .sort((a,b)=>a.received_at>b.received_at?-1:1);
       return {ok:true, jobs:jobs.slice(0,50), total:jobs.length};
+    },
+    getRecentTransactions(){   // [T-088] dashboard ?demo — ครบทุก type ที่ server เขียนจริง
+      const ago = m => new Date(Date.now()-m*60000).toISOString();
+      const row = (m, type, pid, bc, qty, user) => ({txn_id:'T'+String(++seqTxn).padStart(8,'0'), type,
+        unit_barcode:bc, product_id:pid, product_name:nameOf(pid), qty, user, timestamp:ago(m)});
+      return {ok:true, transactions:[
+        row(3,'issue','P0001','00000001',1,'somchai'),
+        row(40,'unissue','P0001','00000002',1,'admin'),
+        row(95,'void','P0002','00000101',1,'admin'),
+        row(180,'receive','P0001','',8,'somchai'),
+      ]};
     },
     issueForUI(p){
       const u=units.find(x=>x.unit_barcode===String(p.unit_barcode).trim());
