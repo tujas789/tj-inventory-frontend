@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
 <title>TJ Inventory</title>
 <!-- PWA + favicon (T-045): เปิดจากหน้าโฮมมือถือแบบ standalone + แถบ browser กลืนพื้นครีม -->
-<meta name="theme-color" content="#faf9f5">
+<meta name="theme-color" content="#fafaf7">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -23,9 +23,9 @@
 <!-- ฟอนต์ธีม Cream Instrument (T-036): Cormorant serif (หัวข้อ) + Inter (เนื้อหา) + JetBrains Mono (label/ตัวเลข) + Noto Sans Thai Looped (ไทย) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=20260614">
-<link rel="stylesheet" href="style.css?v=20260923b">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css?v=20261130h">
+<link rel="stylesheet" href="style.css?v=20261130h">
 </head>
 <body>
 
@@ -40,7 +40,7 @@
       <label data-text="login.pinLabel">PIN</label>
       <input id="pinInput" type="tel" inputmode="numeric" autocomplete="off"
              data-text-placeholder="login.pinPlaceholder" placeholder="••••">
-      <button class="green" id="loginBtn" onclick="doLogin()" data-text="login.loginBtn">เข้าใช้งาน</button>
+      <button class="green" id="loginBtn" data-ui-fill onclick="doLogin()" data-text="login.loginBtn">เข้าใช้งาน</button>
     </div>
   </div>
 </div>
@@ -56,7 +56,7 @@
   </header>
 
   <!-- Tab bar [T-025] role=tablist + aria-selected -->
-  <div class="tabbar" role="tablist" aria-label="เมนูหลัก">
+  <div class="tabbar" data-ui-fill role="tablist" aria-label="เมนูหลัก">
     <button id="tab-btn-issue"   class="tab-btn active" role="tab" aria-selected="true"  aria-controls="tab-issue"   onclick="showTab('issue')"   data-text="tabs.issue">🫗 เบิก</button>
     <button id="tab-btn-receive" class="tab-btn"        role="tab" aria-selected="false" aria-controls="tab-receive" onclick="showTab('receive')" data-text="tabs.receive">🧺 รับเข้า</button>
     <button id="tab-btn-stock"   class="tab-btn"        role="tab" aria-selected="false" aria-controls="tab-stock"   onclick="showTab('stock')"   data-text="tabs.stock">🫙 สต๊อก</button>
@@ -71,7 +71,7 @@
       <h2 data-text="issue.title">🫗 เบิกจ่าย — ยิง barcode ตัดสต๊อกทันที</h2>
       <input id="issueInput" autocomplete="off"
              data-text-placeholder="issue.placeholder" placeholder="ยิง / พิมพ์ unit_barcode แล้ว Enter">
-      <div class="row">
+      <div class="row" data-ui-fill>
         <button class="green" id="issueBtn" onclick="doIssue()" data-text="issue.submitBtn">ตัดสต๊อก (Enter)</button>
         <button class="ghost" id="camBtnIssue" onclick="toggleCam()" data-text="issue.camBtn">📸 ใช้กล้อง</button>
       </div>

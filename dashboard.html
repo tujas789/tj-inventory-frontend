@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TJ Inventory — Dashboard</title>
-  <meta name="theme-color" content="#faf9f5">
+  <meta name="theme-color" content="#fafaf7">
   <link rel="icon" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="tokens.css?v=20260614">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css?v=20261130h">
   <style>
     /* ─── Reset & Root ─── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -24,8 +24,6 @@
     body {
       font-family: var(--font-sans);
       background: var(--bg);
-      background-image: radial-gradient(rgba(20,20,19,.045) 1px, transparent 1.4px);
-      background-size: 15px 15px;
       color: var(--ink-2);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
@@ -34,10 +32,10 @@
     /* ─── Topbar ─── */
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(250,249,245,0.85);
+      background: rgba(250,250,247,0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1.5px solid var(--ink);
+      border-bottom: 1px solid var(--edge);
       padding: 0 32px;
       height: 56px;
       display: flex; align-items: center; justify-content: space-between;
@@ -49,9 +47,11 @@
       color: var(--coral);
       letter-spacing: -0.01em;
       text-decoration: none;
+      white-space: nowrap;           /* CkSakura กว้างกว่า Cormorant — กันชื่อแอปตกบรรทัดบนมือถือ */
     }
     .topbar-right {
       display: flex; align-items: center; gap: 16px;
+      white-space: nowrap;
     }
     .topbar-app-link {
       font-size: 13px;
@@ -96,11 +96,11 @@
     .kpi-grid {
       display: grid;
       grid-template-columns: 2fr 1fr 1fr 1fr;
-      gap: 1.5px;
-      background: var(--ink);
-      border: 1.5px solid var(--ink);
+      gap: 1px;
+      background: var(--edge);
+      border: 1px solid var(--edge);
       border-radius: 8px;
-      box-shadow: 4px 4px 0 var(--ink);
+      box-shadow: 4px 4px 0 var(--drop);
       overflow: hidden;
       margin-bottom: 48px;
     }
@@ -158,21 +158,32 @@
     }
     @media (max-width: 560px) {
       .main { padding: 32px 16px 80px; }
-      .topbar { padding: 0 16px; }
+      .topbar { padding: 0 16px; gap: 12px; }
+      .topbar-brand { font-size: 19px; }
+      .topbar-right { gap: 10px; }
+      .topbar-app-link { padding: 6px 12px; }
       .kpi-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 380px) {      /* จอแคบสุด (360) — ให้ topbar พอดีบรรทัดเดียว */
+      .topbar-brand { font-size: 17px; }
+      .topbar-right { gap: 8px; }
+      .topbar-app-link { padding: 6px 8px; }
+    }
+    @media (max-width: 340px) {      /* 320px: ซ่อนเวลาอัปเดตใน topbar (ยังมี "อัปเดตอัตโนมัติ" ใต้หัวข้อ) กันล้นขวา */
+      .last-updated { display: none; }
     }
 
     /* ─── Panel ─── */
     .panel {
       background: var(--surface);
-      border: 1.5px solid var(--ink);
+      border: 1px solid var(--edge);
       border-radius: 8px;
-      box-shadow: 4px 4px 0 var(--ink);
+      box-shadow: 4px 4px 0 var(--drop);
       overflow: hidden;
     }
     .panel-head {
       padding: 18px 24px 16px;
-      border-bottom: 1.5px solid var(--ink);
+      border-bottom: 1px solid var(--edge);
       display: flex; align-items: center; justify-content: space-between;
     }
     .panel-title {
@@ -183,18 +194,22 @@
       letter-spacing: -0.01em;
     }
     .panel-action {
-      font-size: 11px;
+      font-size: 13px;               /* ui-balance R4: 11px + ขอบใน 8px แน่นเกิน · 13px = ขนาดข้อมูลในตาราง */
       color: var(--muted);
       background: none;
       border: none;
       cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 4px;
-      transition: background .15s, color .15s;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: background .15s, color .15s, transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
       display: flex; align-items: center; gap: 4px;
       font-family: var(--font-sans);
+      min-height: 44px; margin-block: -6px;   /* เป้านิ้ว 44px (เดิม 33) · margin ลบ = หัวการ์ดสูงเท่าเดิม */
     }
-    .panel-action:hover { background: var(--bg); color: var(--ink); }
+    @media (hover: hover) and (pointer: fine) {
+      .panel-action:hover { background: var(--bg); color: var(--ink); }
+    }
+    .panel-action:active { transform: scale(0.97); background: var(--bg); color: var(--ink); }
 
     /* ─── Stock table ─── */
     .stock-table { width: 100%; border-collapse: collapse; }
@@ -237,7 +252,7 @@
       font-family: var(--font-mono);
       font-weight: 600;
       font-size: 18px;
-      color: var(--coral);
+      color: var(--coral2);
       letter-spacing: -0.01em;
     }
     .qty-unit { font-size: 11px; color: var(--muted); margin-left: 3px; }
@@ -361,7 +376,7 @@
     .search-input {
       width: 100%;
       background: #fff;
-      border: 1.5px solid var(--ink);
+      border: 1px solid var(--edge);
       border-radius: 6px;
       padding: 8px 12px;
       font-family: var(--font-sans);
@@ -371,7 +386,7 @@
       transition: border-color .15s;
     }
     .search-input::placeholder { color: var(--muted); }
-    .search-input:focus { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(204,120,92,.15); }
+    .search-input:focus { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(214,63,0,.15); }
 
     /* ─── Ambient bg blob (hero area) ─── */
     .ambient {
@@ -381,7 +396,7 @@
       position: absolute;
       width: 600px; height: 600px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(204,120,92,0.16) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(214,63,0,0.16) 0%, transparent 70%);
       top: -200px; right: -100px;
       animation: blob-drift 25s ease-in-out infinite alternate;
       opacity: 0.7;
@@ -394,10 +409,10 @@
     /* ─── Button ─── */
     .btn-primary {
       display: inline-flex; align-items: center; gap: 6px;
-      background: linear-gradient(135deg,var(--coral) 0%,var(--orange) 55%,var(--sun) 100%);
+      background: var(--coral);
       color: #fff;
-      border: 1.5px solid var(--ink); border-radius: 6px;
-      box-shadow: 3px 3px 0 var(--ink);
+      border: 1px solid var(--edge); border-radius: 6px;
+      box-shadow: 3px 3px 0 var(--drop);
       padding: 10px 18px;
       font-family: var(--font-sans); font-size: 13px; font-weight: 600;
       cursor: pointer;
