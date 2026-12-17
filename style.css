@@ -104,7 +104,8 @@
   .toast.err{ background:var(--dan); box-shadow:4px 4px 0 var(--coral2); }
   /* ─── List items ─── */
   .item{ border:1px solid var(--hair); border-radius:var(--r-btn); padding:13px; margin-bottom:10px; background:var(--card2); }
-  .item .top{ display:flex; justify-content:space-between; align-items:center; }
+  .item .top{ display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .item .top > button{ flex-shrink:0; white-space:nowrap; }   /* ปุ่มท้ายแถวไม่ถูกบีบจนตัดบรรทัด (พิมพ์ซ้ำ) */
   .item .name{ font-weight:600; color:var(--ink); }
   .item .meta{ font-size:12px; color:var(--mut); margin-top:4px; font-family:var(--mono); }
   .muted{ color:var(--mut); font-size:13px; }
@@ -188,6 +189,8 @@
                       background:rgba(214,63,0,.14); border-radius:999px; padding:1px 7px; vertical-align:1px; }
   .combo-empty{ padding:16px 14px; text-align:center; color:var(--mut); font-size:14px; }
 
+  .more-hidden{ display:none !important; }   /* [T-091] รายการที่รอกด "ดูเพิ่ม" (show-more.js) */
+  button.show-more{ display:block; margin:12px auto 0; }
   .hidden{ display:none !important; }   /* !important: กัน #login{display:flex} ชนะ class นี้ */
   #reader, #readerRecv{ border:1px solid var(--hair); border-radius:var(--r-card); overflow:hidden; margin-top:12px; }   /* [T-063] readerRecv (แท็บรับเข้า) ใช้กรอบเดียวกัน */
   /* ─── Login overlay ─── */

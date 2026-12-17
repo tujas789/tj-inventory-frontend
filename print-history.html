@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tokens.css?v=20261130h">
-<link rel="stylesheet" href="style.css?v=20261130h">
+<link rel="stylesheet" href="style.css?v=20261217a">
 </head>
 <body>
 
@@ -39,9 +39,10 @@
 <div id="toast" class="toast"></div>
 
 <!-- ลำดับ script สำคัญ: app-text → api → labels → ส่วนของหน้านี้ -->
-<script src="app-text.js?v=20260923b"></script>
+<script src="app-text.js?v=20261217a"></script>
 <script src="api.js?v=20261130c"></script>
 <script src="labels.js?v=20260613"></script>
+<script src="show-more.js?v=20261217a"></script>
 <script>
 /* toast ฉบับย่อ (หน้านี้ไม่โหลด app.js — printLabelItems ใน labels.js เรียกใช้) */
 function toast(msg, ok=true){
@@ -81,6 +82,7 @@ function renderHistory(res){
       <button class="ghost sm" onclick="doReprint('${jid}')">${APP_TEXT.printq.reprintBtn}</button>
     </div></div>`;
   }).join('');
+  limitList('histList', '.item', { btnClass: 'ghost sm' });   // [T-091] โชว์ทีละ 10
 }
 
 function doReprint(jid){

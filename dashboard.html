@@ -19,6 +19,8 @@
     html { scroll-behavior: smooth; }
     /* ใช้โดย JS (toggleLots / filterStockTable) — เดิมไม่เคยนิยาม ทำให้แถวรายล็อตไม่ถูกซ่อน (bug) */
     .hidden { display: none !important; }
+    .more-hidden { display: none !important; }   /* [T-091] รายการที่รอกด "ดูเพิ่ม" (show-more.js) */
+    .panel-action.show-more { margin: 8px auto; }
 
     /* พื้น dot-grid ทั้งหน้า = กระดาษเครื่องมือบนพื้นครีม */
     body {
@@ -162,7 +164,10 @@
       .topbar-brand { font-size: 19px; }
       .topbar-right { gap: 10px; }
       .topbar-app-link { padding: 6px 12px; }
-      .kpi-grid { grid-template-columns: 1fr; }
+      /* [T-091] มือถือ: การ์ดตัวเลข 2×2 (เดิมใบละแถว กินจอแรกทั้งจอ) */
+      .kpi-grid { grid-template-columns: 1fr 1fr; margin-bottom: 32px; }
+      .kpi-card, .kpi-card:first-child, .kpi-card:last-child { padding: 18px 16px 16px; border-radius: 0; }
+      .kpi-value { font-size: 30px; }
     }
     @media (max-width: 380px) {      /* จอแคบสุด (360) — ให้ topbar พอดีบรรทัดเดียว */
       .topbar-brand { font-size: 17px; }
@@ -575,9 +580,11 @@
 </main>
 
 <!-- [T-088] ใช้ API layer กลางร่วมกับหน้าแอป (สวิตช์ ?backend= · ?demo · timeout มาด้วย) -->
-<script src="app-text.js?v=20260923b"></script>
+<script src="app-text.js?v=20261217a"></script>
 <script src="api.js?v=20261130c"></script>
+<script src="show-more.js?v=20261217a"></script>
 <script>
+const MORE = { btnClass: 'panel-action' };   // [T-091] ปุ่มดูเพิ่มหน้าตาเดียวกับปุ่มรีเฟรชของการ์ด
 /* ──────────────────────────────
    STATE
    ────────────────────────────── */
@@ -660,6 +667,7 @@ function renderOutOfStock(rows) {
         <span class="expiry-badge expired">0 ชิ้น</span>
       </div>`).join('')
     : `<div class="empty-state"><i>✅</i>ทุกชนิดยังมีของ</div>`;
+  limitList('outOfStockWrap', '.expiry-item', MORE);
 }
 
 function renderStockTable(rows) {
@@ -716,6 +724,7 @@ function renderStockTable(rows) {
       tr.style.transform = 'none';
     });
   });
+  filterStockTable();   // [T-091] ใช้คำค้นที่พิมพ์ค้างไว้ + จำกัดทีละ 10 แถว
 }
 
 function toggleLots(pid, rowIdx) {
@@ -775,6 +784,7 @@ function filterStockTable() {
     const next = tr.nextElementSibling;
     if (next && next.classList.contains('lot-expand-row')) next.classList.add('hidden');
   });
+  limitList('stockTableWrap', '.stock-table tbody tr[data-name]', MORE);   // [T-091] ผลค้นหาก็โชว์ทีละ 10
 }
 
 /* ──────────────────────────────
@@ -806,6 +816,7 @@ function renderExpiryList(res) {
       </span>
     </div>
   `).join('');
+  limitList('expiryListWrap', '.expiry-item', MORE);
 }
 
 /* ──────────────────────────────
@@ -861,6 +872,7 @@ function renderTransactions(list) {
       </div>
     `;
   }).join('');
+  limitList('txnListWrap', '.txn-item', MORE);
 }
 
 /* ──────────────────────────────
