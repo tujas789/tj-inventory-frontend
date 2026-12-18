@@ -256,5 +256,5 @@
   #login h1{ font-size:28px; letter-spacing:0; }
   #login .card button{ font-size:16px; letter-spacing:0; }
   .item .name,.combo-opt .co-name{ font-size:16px; }
-  /* ปุ่มรับเข้าลอยติดล่างจอ — หน้ากรอกยาว ปุ่มหลักต้องอยู่ในหน้าต่างเสมอ (ui-balance R7) */
-  #recvBtn{ position:sticky; bottom:12px; z-index:5; }
+  /* #recvBtn อยู่ท้ายฟอร์มตามลำดับกรอก — เคยลอย sticky ล่างจอ (T-092) แต่บน iPhone จริงทับหัวข้อ/ช่องกรอกล็อต
+     และเด่นก่อนเลือกชนิด → เจ้าของสั่งย้ายกลับ 2026-12-18 · ยอม R7 (ต้องเลื่อนถึงปุ่ม) โดยตั้งใจ */
