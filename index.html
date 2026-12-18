@@ -20,12 +20,12 @@
 <script src="https://unpkg.com/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" integrity="sha384-Kk5SjBOKprEnGfyBWfD2zROFd1Cu8kwOXxG2GIhYPcoDL2rBJS9P8Ud1ZMy4412a" crossorigin="anonymous"></script>
 <!-- generate QR code สำหรับกล้องมือถือ iOS+Android (T-015) — เล็ก, sync, ออก SVG คมเหมาะ thermal -->
 <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
-<!-- ฟอนต์ธีม Cream Instrument (T-036): Cormorant serif (หัวข้อ) + Inter (เนื้อหา) + JetBrains Mono (label/ตัวเลข) + Noto Sans Thai Looped (ไทย) -->
+<!-- ฟอนต์ (2026-12-18 แบบ C): IBM Plex Sans Thai (ไทย+Latin) + JetBrains Mono (ตัวเลข/barcode) · CkSakura self-host ใน tokens.css (เฉพาะชื่อแอป) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=20261130h">
-<link rel="stylesheet" href="style.css?v=20261217a">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css?v=20261218b">
+<link rel="stylesheet" href="style.css?v=20261218b">
 </head>
 <body>
 
@@ -57,12 +57,12 @@
 
   <!-- Tab bar [T-025] role=tablist + aria-selected -->
   <div class="tabbar" data-ui-fill role="tablist" aria-label="เมนูหลัก">
-    <button id="tab-btn-issue"   class="tab-btn active" role="tab" aria-selected="true"  aria-controls="tab-issue"   onclick="showTab('issue')"   data-text="tabs.issue">🫗 เบิก</button>
-    <button id="tab-btn-receive" class="tab-btn"        role="tab" aria-selected="false" aria-controls="tab-receive" onclick="showTab('receive')" data-text="tabs.receive">🧺 รับเข้า</button>
-    <button id="tab-btn-stock"   class="tab-btn"        role="tab" aria-selected="false" aria-controls="tab-stock"   onclick="showTab('stock')"   data-text="tabs.stock">🫙 สต๊อก</button>
-    <button id="tab-btn-expiry"  class="tab-btn"        role="tab" aria-selected="false" aria-controls="tab-expiry"  onclick="showTab('expiry')"  data-text="tabs.expiry">⏳ หมดอายุ</button>
+    <button id="tab-btn-issue"   class="tab-btn active" role="tab" aria-selected="true"  aria-controls="tab-issue"   onclick="showTab('issue')"   data-text="tabs.issue">เบิก</button>
+    <button id="tab-btn-receive" class="tab-btn"        role="tab" aria-selected="false" aria-controls="tab-receive" onclick="showTab('receive')" data-text="tabs.receive">รับเข้า</button>
+    <button id="tab-btn-stock"   class="tab-btn"        role="tab" aria-selected="false" aria-controls="tab-stock"   onclick="showTab('stock')"   data-text="tabs.stock">สต๊อก</button>
+    <button id="tab-btn-expiry"  class="tab-btn"        role="tab" aria-selected="false" aria-controls="tab-expiry"  onclick="showTab('expiry')"  data-text="tabs.expiry">หมดอายุ</button>
     <!-- [T-066] แท็บจัดการ — โชว์เฉพาะ role=admin (enterApp เป็นคน toggle; เกราะจริงคือ ADMIN_ACTIONS ฝั่ง server) -->
-    <button id="tab-btn-admin"   class="tab-btn hidden" role="tab" aria-selected="false" aria-controls="tab-admin"   onclick="showTab('admin')"   data-text="tabs.admin">⚙️ จัดการ</button>
+    <button id="tab-btn-admin"   class="tab-btn hidden" role="tab" aria-selected="false" aria-controls="tab-admin"   onclick="showTab('admin')"   data-text="tabs.admin">จัดการ</button>
   </div>
 
   <!-- ===== Tab: เบิกจ่าย ===== -->
@@ -94,7 +94,7 @@
       <div class="scanbox">
         <label data-text="receive.vbcLabel">ยิง barcode กล่อง (ค้นหาชนิดอัตโนมัติ)</label>
         <input id="recvVbcInput" autocomplete="off" data-text-placeholder="receive.vbcPlaceholder" placeholder="ยิง / พิมพ์ barcode กล่อง แล้ว Enter">
-        <button class="ghost mt8" id="camBtnRecv" onclick="toggleCamRecv()" data-text="receive.camBtn">📸 ใช้กล้องมือถือ</button>
+        <button class="ghost mt8" id="camBtnRecv" data-ui-fill onclick="toggleCamRecv()" data-text="receive.camBtn">📸 ใช้กล้องมือถือ</button>
         <div id="readerRecv" class="hidden"></div>
         <button id="torchBtnRecv" class="ghost mt8 hidden" onclick="toggleTorch()">🔦 เปิดไฟฉาย</button>
       </div>
@@ -114,7 +114,7 @@
       <select id="recvProductSel" class="hidden" tabindex="-1" aria-hidden="true">
         <option value="" data-text="receive.loadingProducts">— กำลังโหลด... —</option>
       </select>
-      <button class="ghost mt10" onclick="toggleNewProduct()" data-text="receive.newProductBtn">➕ สร้างชนิดใหม่</button>
+      <button class="ghost mt10" onclick="toggleNewProduct()" data-ui-fill data-text="receive.newProductBtn">➕ สร้างชนิดใหม่</button>
 
       <!-- ฟอร์มชนิดใหม่ (hidden จนกว่าจะกด) -->
       <div id="newProductForm" class="hidden">
@@ -141,7 +141,7 @@
       <!-- [T-033] ตัวอย่างฉลากสด — render จากเทมเพลตเดียวกับพิมพ์จริง (labels.js) -->
       <label data-text="receive.sampleLabel">ตัวอย่างฉลาก (อัปเดตตามที่กรอก)</label>
       <div id="labelSample"></div>
-      <button id="recvBtn" class="green" onclick="doReceive()" data-text="receive.submitBtn">🧺 รับเข้า</button>
+      <button id="recvBtn" data-ui-fill class="green" onclick="doReceive()" data-text="receive.submitBtn">🧺 รับเข้า</button>
     </div>
 
     <!-- Card 3: ผลลัพธ์ (hidden จนกว่าสำเร็จ) -->
@@ -249,7 +249,7 @@
 <div id="printArea"></div>
 
 <!-- T-030: JS แตกเป็นไฟล์ — ลำดับสำคัญ (app-text -> api -> app) และต้องอยู่ท้าย body (มี addEventListener นอก DOMContentLoaded) -->
-<script src="app-text.js?v=20261217a"></script>
+<script src="app-text.js?v=20261218a"></script>
 <script src="api.js?v=20261130c"></script>
 <script src="labels.js?v=20260613"></script>
 <script src="app.js?v=20260923b"></script>

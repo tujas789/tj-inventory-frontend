@@ -24,10 +24,10 @@
   --ci-warn:#d98a2b;       /* amber "ใกล้หมดอายุ" — แยกจาก coral accent (T-040) */
 
   /* ─── fonts (ใช้ร่วมทั้งแอป) ─── */
-  /* --serif = ฟอนต์หัวข้อ + ชื่อแอปเท่านั้น (CkSakura Bold — เจ้าของเลือก 2026-11-30)
+  /* --serif = ชื่อแอปเท่านั้น (CkSakura Bold — เจ้าของเลือก 2026-11-30 · หัวการ์ด/หัวข้อ dashboard ย้ายไป --sans 600 ตั้งแต่ 2026-12-18)
      ปุ่ม/ช่องกรอก/barcode/ตัวเลข ยังใช้ --sans/--mono (ฟอนต์ลายมืออ่านทั้งวันเหนื่อยตา) */
-  --serif:'CkSakura','Sukhumvit Set','Noto Sans Thai Looped',Garamond,serif;
-  --sans:'Inter','Sukhumvit Set','Noto Sans Thai Looped',-apple-system,'Segoe UI',sans-serif;
+  --serif:'CkSakura','Sukhumvit Set',Garamond,serif;
+  --sans:'IBM Plex Sans Thai','Sukhumvit Set',-apple-system,'Segoe UI',sans-serif;
   --mono:'JetBrains Mono','IBM Plex Mono',ui-monospace,monospace;
 
   /* ─── alias: style.css (index.html, print-history.html) ─── */

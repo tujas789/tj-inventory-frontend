@@ -235,3 +235,26 @@
     .lb-code{ font-family:"Courier New",monospace; font-size:7pt; font-weight:700;
               text-align:center; letter-spacing:0.3px; white-space:nowrap; }
   }
+
+  /* ─── type scale (2026-12-18, แบบ C) ───────────────────────────────────────
+     สเกลเดียว 12/14/16/20/24 · ไทย+Latin = IBM Plex Sans Thai ตระกูลเดียว (--sans)
+     CkSakura เหลือเฉพาะชื่อแอป (header h1 / #login h1) · หัวการ์ดเป็น sans 600
+     ไทยไม่มีตัวพิมพ์ใหญ่ + เว้นตัวอักษรทำสระวรรณยุกต์ห่าง → label/หัวข้อ letter-spacing:0
+     ต้องอยู่ท้ายไฟล์ (ชนะกฎด้านบนด้วยลำดับ ไม่ใช้ !important) */
+  header h1{ font-size:20px; letter-spacing:0; text-wrap:balance; }
+  .card h2{ font-family:var(--sans); font-weight:600; font-size:20px; letter-spacing:0; text-wrap:balance; }
+  label,.sub-label{ font-family:var(--sans); font-size:12px; font-weight:600; letter-spacing:0; text-transform:none; }
+  .tab-btn{ font-size:14px; white-space:nowrap; padding-inline:2px; }
+  button{ font-size:16px; letter-spacing:0; }
+  button.ghost,button.sm{ font-size:14px; }
+  .item .meta,.badge,.lot-head{ font-size:12px; letter-spacing:0; }
+  .muted,.lot-line,.unit-line{ font-size:14px; }
+  .stock-qty{ font-size:16px; }
+  .scanbox input{ font-size:24px; }
+  .scanbox input::placeholder,.empty{ font-size:14px; letter-spacing:0; }
+  #pinInput{ font-size:24px; letter-spacing:6px; }
+  #login h1{ font-size:28px; letter-spacing:0; }
+  #login .card button{ font-size:16px; letter-spacing:0; }
+  .item .name,.combo-opt .co-name{ font-size:16px; }
+  /* ปุ่มรับเข้าลอยติดล่างจอ — หน้ากรอกยาว ปุ่มหลักต้องอยู่ในหน้าต่างเสมอ (ui-balance R7) */
+  #recvBtn{ position:sticky; bottom:12px; z-index:5; }

@@ -8,8 +8,8 @@
   <link rel="icon" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai+Looped:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="tokens.css?v=20261130h">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css?v=20261218b">
   <style>
     /* ─── Reset & Root ─── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -174,7 +174,7 @@
       .topbar-right { gap: 8px; }
       .topbar-app-link { padding: 6px 8px; }
     }
-    @media (max-width: 340px) {      /* 320px: ซ่อนเวลาอัปเดตใน topbar (ยังมี "อัปเดตอัตโนมัติ" ใต้หัวข้อ) กันล้นขวา */
+    @media (max-width: 400px) {      /* มือถือ ≤400px: ซ่อนเวลาอัปเดตใน topbar (ยังมี "อัปเดตอัตโนมัติ" ใต้หัวข้อ) กันลิงก์ 14px ล้นขวา */
       .last-updated { display: none; }
     }
 
@@ -199,7 +199,7 @@
       letter-spacing: -0.01em;
     }
     .panel-action {
-      font-size: 13px;               /* ui-balance R4: 11px + ขอบใน 8px แน่นเกิน · 13px = ขนาดข้อมูลในตาราง */
+      font-size: 13px;               /* ui-balance R4: 11px + ขอบใน 8px แน่นเกิน · ขนาดจริงถูก type scale ท้ายไฟล์ตั้งเป็น 14px */
       color: var(--muted);
       background: none;
       border: none;
@@ -426,6 +426,17 @@
     }
     .btn-primary:hover  { filter: brightness(1.05); }
     .btn-primary:active { transform: translate(3px,3px); box-shadow: none; }
+    /* ─── type scale (2026-12-18 แบบ C) — สเกลเดียวกับ style.css: 12/14/16/20/24
+       ป้ายกำกับไทย: ไม่ uppercase ไม่เว้นตัวอักษร · CkSakura เหลือเฉพาะชื่อแอป (.topbar-brand) · ตัวเลข KPI ใหญ่คง mono ───── */
+    .section-label,.kpi-label,.kpi-badge,.stock-table th,.expiry-badge,.tag{
+      font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+    .section-heading,.panel-title{ font-family: var(--font-sans); font-weight: 600; letter-spacing: 0; }
+    .section-heading{ font-size: 24px; } .section-heading em{ font-size: 20px; }
+    .panel-title{ font-size: 20px; }
+    .topbar-brand{ letter-spacing: 0; }
+    .last-updated,.kpi-sub,.product-id,.qty-unit,.lot-no-txt,.lot-exp,.expiry-meta,.txn-detail,.txn-time{ font-size: 12px; }
+    .topbar-app-link,.panel-action,.stock-table td,.lot-line,.expiry-name,.txn-product{ font-size: 14px; }
+    .qty-num{ font-size: 20px; }
   </style>
 </head>
 <body>
@@ -557,7 +568,7 @@
   <!-- ── Recent transactions (full width) ── -->
   <div class="reveal" style="margin-bottom:24px; --delay:0ms">
     <p class="section-label">บันทึกการเคลื่อนไหว</p>
-    <h2 class="section-heading" style="font-size:22px; margin-bottom:24px;">
+    <h2 class="section-heading" style="margin-bottom:24px;">
       รายการล่าสุด
     </h2>
   </div>
@@ -580,7 +591,7 @@
 </main>
 
 <!-- [T-088] ใช้ API layer กลางร่วมกับหน้าแอป (สวิตช์ ?backend= · ?demo · timeout มาด้วย) -->
-<script src="app-text.js?v=20261217a"></script>
+<script src="app-text.js?v=20261218a"></script>
 <script src="api.js?v=20261130c"></script>
 <script src="show-more.js?v=20261217a"></script>
 <script>
