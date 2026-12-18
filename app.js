@@ -1137,7 +1137,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   if(typeof Html5Qrcode==='undefined' || typeof JsBarcode==='undefined' || typeof qrcode==='undefined'){
     const banner=document.createElement('div');
     banner.textContent='⚠️ เน็ตมีปัญหา ฟีเจอร์กล้อง/พิมพ์ใช้ไม่ได้ (Library โหลดไม่ครบ)';
-    banner.style.cssText='background:var(--dan);color:#fff;padding:10px;text-align:center;font-size:13px;font-weight:bold;z-index:9999;position:relative;';
+    banner.style.cssText='background:var(--dan);color:#fff;padding:10px;text-align:center;font-size:14px;font-weight:bold;z-index:9999;position:relative;';
     document.body.prepend(banner);
   }
 

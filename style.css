@@ -253,8 +253,12 @@
   .scanbox input{ font-size:24px; }
   .scanbox input::placeholder,.empty{ font-size:14px; letter-spacing:0; }
   #pinInput{ font-size:24px; letter-spacing:6px; }
-  #login h1{ font-size:28px; letter-spacing:0; }
+  #login h1{ font-size:24px; letter-spacing:0; }   /* ชื่อแอปหน้า login = ขั้นบนสุดของสเกล (เดิม 28 · ปัดเข้าสเกล 2026-12-18) */
   #login .card button{ font-size:16px; letter-spacing:0; }
   .item .name,.combo-opt .co-name{ font-size:16px; }
+  /* ปัดจุดที่หลุดสเกล (2026-12-18 · เจ้าของเคาะ): ตัวที่ต้องอ่านอยู่ในสเกลเสมอ · ยกเว้นเฉพาะตัวอย่างฉลาก (ขนาดเท่าสติกเกอร์จริง) */
+  .footnote a{ font-size:14px; }
+  .confirm-box #admConfirmText{ font-size:16px; }
+  .monospace,.lot-line .chev,.combo-opt .co-pin{ font-size:12px; }
   /* #recvBtn อยู่ท้ายฟอร์มตามลำดับกรอก — เคยลอย sticky ล่างจอ (T-092) แต่บน iPhone จริงทับหัวข้อ/ช่องกรอกล็อต
      และเด่นก่อนเลือกชนิด → เจ้าของสั่งย้ายกลับ 2026-12-18 · ยอม R7 (ต้องเลื่อนถึงปุ่ม) โดยตั้งใจ */

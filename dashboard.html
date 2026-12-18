@@ -437,6 +437,12 @@
     .last-updated,.kpi-sub,.product-id,.qty-unit,.lot-no-txt,.lot-exp,.expiry-meta,.txn-detail,.txn-time{ font-size: 12px; }
     .topbar-app-link,.panel-action,.stock-table td,.lot-line,.expiry-name,.txn-product{ font-size: 14px; }
     .qty-num{ font-size: 20px; }
+    /* ปัดจุดที่หลุดสเกล (2026-12-18 · เจ้าของเคาะ) · ข้อความที่ต้องอ่านอยู่ในสเกลเสมอ
+       ตัวโชว์: ชื่อแอป 24 (มือถือ 20) · ตัวเลข KPI 32 = ขนาดพิเศษชุดเดียวนอกสเกล (เดิม 22/19/17 และ 38/30) */
+    .search-input,.empty-state,.btn-primary{ font-size: 14px; }
+    .topbar-brand{ font-size: 24px; }
+    .kpi-value{ font-size: 32px; }
+    @media (max-width: 560px) { .topbar-brand{ font-size: 20px; } }
   </style>
 </head>
 <body>
@@ -473,7 +479,7 @@
     <!-- Total in stock -->
     <div class="kpi-card">
       <div class="kpi-label">
-        <span style="font-size:13px;">🫙</span>
+        <span style="font-size:14px;">🫙</span>
         สต๊อกรวมทั้งหมด
       </div>
       <div class="kpi-value" id="kpiTotal">—</div>
@@ -483,7 +489,7 @@
     <!-- Products count -->
     <div class="kpi-card">
       <div class="kpi-label">
-        <span style="font-size:13px;">💧</span>
+        <span style="font-size:14px;">💧</span>
         ชนิดน้ำยา
       </div>
       <div class="kpi-value" id="kpiProducts">—</div>
@@ -493,7 +499,7 @@
     <!-- Expiring soon -->
     <div class="kpi-card">
       <div class="kpi-label">
-        <span style="font-size:13px;">⏳</span>
+        <span style="font-size:14px;">⏳</span>
         ใกล้หมดอายุ
       </div>
       <div class="kpi-value" id="kpiWarn">—</div>
@@ -503,7 +509,7 @@
     <!-- Expired -->
     <div class="kpi-card">
       <div class="kpi-label">
-        <span style="font-size:13px;">❌</span>
+        <span style="font-size:14px;">❌</span>
         หมดอายุแล้ว
       </div>
       <div class="kpi-value" id="kpiExpired">—</div>
@@ -706,7 +712,7 @@ function renderStockTable(rows) {
     <tr class="lot-expand-row hidden" id="lot-row-${sid}">
       <td colspan="3">
         <div class="lot-expand-inner" id="lot-inner-${sid}">
-          <div class="empty-state" style="padding:12px 0; font-size:11px;">กำลังโหลดรายล็อต...</div>
+          <div class="empty-state" style="padding:12px 0; font-size:14px;">กำลังโหลดรายล็อต...</div>
         </div>
       </td>
     </tr>
@@ -751,17 +757,17 @@ function toggleLots(pid, rowIdx) {
 
   apiGet('stockByLot', { product_id: pid })
     .then(res => {
-      if (!res || !res.ok) { lotInner.innerHTML = `<div class="empty-state" style="padding:8px 0;font-size:11px;color:var(--red-ink);">โหลดไม่ได้: ${esc(res?.error||'')}</div>`; return; }
+      if (!res || !res.ok) { lotInner.innerHTML = `<div class="empty-state" style="padding:8px 0;font-size:14px;color:var(--red-ink);">โหลดไม่ได้: ${esc(res?.error||'')}</div>`; return; }
       lotCache[pid] = res;   // [T-088] เก็บทั้งก้อน — ต้องใช้ warn_days (เกณฑ์จาก Config) ตอนวาดป้าย
       renderLotInner(lotInner, lotCache[pid]);
     })
-    .catch(e => { lotInner.innerHTML = `<div class="empty-state" style="padding:8px 0;font-size:11px;">ผิดพลาด: ${esc(e.message)}</div>`; });
+    .catch(e => { lotInner.innerHTML = `<div class="empty-state" style="padding:8px 0;font-size:14px;">ผิดพลาด: ${esc(e.message)}</div>`; });
 }
 
 function renderLotInner(el, res) {
   const lots = res.lots || [];
   const warn = res.warn_days != null ? Number(res.warn_days) : 60;
-  if (!lots.length) { el.innerHTML = `<div class="empty-state" style="padding:8px 0;font-size:11px;">— ไม่มีล็อต —</div>`; return; }
+  if (!lots.length) { el.innerHTML = `<div class="empty-state" style="padding:8px 0;font-size:14px;">— ไม่มีล็อต —</div>`; return; }
   el.innerHTML = lots.map(l => {
     const dl = daysLeft(l.expiry_date);
     let badge = '';
@@ -869,7 +875,7 @@ function renderTransactions(list) {
     return `
       <div class="txn-item">
         <div class="txn-icon ${ty.cls}">
-          <span style="font-size:13px; font-style:normal;">${ty.icon}</span>
+          <span style="font-size:14px; font-style:normal;">${ty.icon}</span>
         </div>
         <div class="txn-body">
           <div class="txn-product">${esc(t.product_name || '—')}</div>
