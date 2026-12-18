@@ -10,6 +10,17 @@
 /* ฟอนต์หัวข้อ: ไฟล์เดียว (Bold) · ประกาศช่วง 400–700 ให้ font-weight:600 ใช้ไฟล์นี้ตรง ๆ ไม่สังเคราะห์ตัวหนาซ้ำ */
 @font-face{ font-family:'CkSakura'; src:url('fonts/CkSakuraBold.woff2') format('woff2');
             font-weight:400 700; font-style:normal; font-display:swap; }
+/* DB Helvethaica X — "เฉพาะเครื่องที่ลงฟอนต์ไว้" (เจ้าของเลือก 2026-12-18)
+   ★ ห้ามใส่ไฟล์ฟอนต์ DB ใน repo/Pages — ฟอนต์เสียเงิน ไลเซนส์ไม่ครอบคลุมการแจกบนเว็บ → ใช้ local() อย่างเดียว
+   เครื่องไม่มีฟอนต์ → local() ไม่เจอ → ตกไป IBM Plex Sans Thai ตัวถัดไปใน --sans เอง
+   Windows ลงแต่ละน้ำหนักเป็น family แยก ('DB Helvethaica X Med') → ผูกน้ำหนักเองด้วย full/postscript name (ไฟล์รุ่นเดิม + v3.2)
+   size-adjust 133%: DB ตัวเล็กกว่า Plex ~25% ที่ px เดียวกัน (วัดความสูงตัวไทย 42 vs 56) → สเกล 12/14/16/20/24 ใช้ต่อได้ */
+@font-face{ font-family:'TJ DB Local'; src:local('DBHelvethaicaX'),local('DBHelvethaicaX-55Regular');
+            font-weight:400; size-adjust:133%; }
+@font-face{ font-family:'TJ DB Local'; src:local('DBHelvethaicaX-Med'),local('DBHelvethaicaX-65Med');
+            font-weight:500; size-adjust:133%; }
+@font-face{ font-family:'TJ DB Local'; src:local('DBHelvethaicaX-Bd'),local('DBHelvethaicaX-75Bd');
+            font-weight:600 700; size-adjust:133%; }
 :root{
   /* ─── central palette (แก้ที่นี่ที่เดียว) ─── */
   --ci-canvas:#e7e4dc;     /* พื้นกระดาษเทาอุ่น (โทน LabLink 2026-11-30 · เดิมครีม #faf9f5) */
@@ -27,7 +38,7 @@
   /* --serif = ชื่อแอปเท่านั้น (CkSakura Bold — เจ้าของเลือก 2026-11-30 · หัวการ์ด/หัวข้อ dashboard ย้ายไป --sans 600 ตั้งแต่ 2026-12-18)
      ปุ่ม/ช่องกรอก/barcode/ตัวเลข ยังใช้ --sans/--mono (ฟอนต์ลายมืออ่านทั้งวันเหนื่อยตา) */
   --serif:'CkSakura','Sukhumvit Set',Garamond,serif;
-  --sans:'IBM Plex Sans Thai','Sukhumvit Set',-apple-system,'Segoe UI',sans-serif;
+  --sans:'TJ DB Local','IBM Plex Sans Thai','Sukhumvit Set',-apple-system,'Segoe UI',sans-serif;
   --mono:'JetBrains Mono','IBM Plex Mono',ui-monospace,monospace;
 
   /* ─── alias: style.css (index.html, print-history.html) ─── */
