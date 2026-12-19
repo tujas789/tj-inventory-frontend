@@ -439,7 +439,7 @@
     .qty-num{ font-size: 20px; }
     /* ปัดจุดที่หลุดสเกล (2026-12-18 · เจ้าของเคาะ) · ข้อความที่ต้องอ่านอยู่ในสเกลเสมอ
        ตัวโชว์: ชื่อแอป 24 (มือถือ 20) · ตัวเลข KPI 32 = ขนาดพิเศษชุดเดียวนอกสเกล (เดิม 22/19/17 และ 38/30) */
-    .search-input,.empty-state,.btn-primary{ font-size: 14px; }
+    .search-input,.empty-state,.btn-primary,.kpi-label > span{ font-size: 14px; }
     .topbar-brand{ font-size: 24px; }
     .kpi-value{ font-size: 32px; }
     @media (max-width: 560px) { .topbar-brand{ font-size: 20px; } }
@@ -479,7 +479,7 @@
     <!-- Total in stock -->
     <div class="kpi-card">
       <div class="kpi-label">
-        <span style="font-size:14px;">🫙</span>
+        <span>🫙</span>
         สต๊อกรวมทั้งหมด
       </div>
       <div class="kpi-value" id="kpiTotal">—</div>
@@ -489,7 +489,7 @@
     <!-- Products count -->
     <div class="kpi-card">
       <div class="kpi-label">
-        <span style="font-size:14px;">💧</span>
+        <span>💧</span>
         ชนิดน้ำยา
       </div>
       <div class="kpi-value" id="kpiProducts">—</div>
@@ -499,7 +499,7 @@
     <!-- Expiring soon -->
     <div class="kpi-card">
       <div class="kpi-label">
-        <span style="font-size:14px;">⏳</span>
+        <span>⏳</span>
         ใกล้หมดอายุ
       </div>
       <div class="kpi-value" id="kpiWarn">—</div>
@@ -509,7 +509,7 @@
     <!-- Expired -->
     <div class="kpi-card">
       <div class="kpi-label">
-        <span style="font-size:14px;">❌</span>
+        <span>❌</span>
         หมดอายุแล้ว
       </div>
       <div class="kpi-value" id="kpiExpired">—</div>
@@ -712,7 +712,7 @@ function renderStockTable(rows) {
     <tr class="lot-expand-row hidden" id="lot-row-${sid}">
       <td colspan="3">
         <div class="lot-expand-inner" id="lot-inner-${sid}">
-          <div class="empty-state" style="padding:12px 0; font-size:14px;">กำลังโหลดรายล็อต...</div>
+          <div class="empty-state" style="padding:12px 0;">กำลังโหลดรายล็อต...</div>
         </div>
       </td>
     </tr>
@@ -757,24 +757,24 @@ function toggleLots(pid, rowIdx) {
 
   apiGet('stockByLot', { product_id: pid })
     .then(res => {
-      if (!res || !res.ok) { lotInner.innerHTML = `<div class="empty-state" style="padding:8px 0;font-size:14px;color:var(--red-ink);">โหลดไม่ได้: ${esc(res?.error||'')}</div>`; return; }
+      if (!res || !res.ok) { lotInner.innerHTML = `<div class="empty-state" style="padding:8px 0;color:var(--red-ink);">โหลดไม่ได้: ${esc(res?.error||'')}</div>`; return; }
       lotCache[pid] = res;   // [T-088] เก็บทั้งก้อน — ต้องใช้ warn_days (เกณฑ์จาก Config) ตอนวาดป้าย
       renderLotInner(lotInner, lotCache[pid]);
     })
-    .catch(e => { lotInner.innerHTML = `<div class="empty-state" style="padding:8px 0;font-size:14px;">ผิดพลาด: ${esc(e.message)}</div>`; });
+    .catch(e => { lotInner.innerHTML = `<div class="empty-state" style="padding:8px 0;">ผิดพลาด: ${esc(e.message)}</div>`; });
 }
 
 function renderLotInner(el, res) {
   const lots = res.lots || [];
   const warn = res.warn_days != null ? Number(res.warn_days) : 60;
-  if (!lots.length) { el.innerHTML = `<div class="empty-state" style="padding:8px 0;font-size:14px;">— ไม่มีล็อต —</div>`; return; }
+  if (!lots.length) { el.innerHTML = `<div class="empty-state" style="padding:8px 0;">— ไม่มีล็อต —</div>`; return; }
   el.innerHTML = lots.map(l => {
     const dl = daysLeft(l.expiry_date);
     let badge = '';
     if (dl !== null) {
       if      (dl <  0)  badge = `<span class="expiry-badge expired">หมดอายุ ${Math.abs(dl)} วัน</span>`;
       else if (dl <= warn) badge = `<span class="expiry-badge warn">เหลือ ${dl} วัน</span>`;
-      else               badge = `<span style="font-size:10px;color:var(--muted)">เหลือ ${dl} วัน</span>`;
+      else               badge = `<span style="font-size:12px;color:var(--muted)">เหลือ ${dl} วัน</span>`;
     }
     return `<div class="lot-line">
       <div class="lot-line-left">
@@ -870,7 +870,7 @@ function renderTransactions(list) {
     const relTime = relativeTime(t.timestamp);
     // รับเข้า/ลบชนิด = แถวเดียวหลายกล่อง (ไม่มี barcode เดี่ยว) → บอกจำนวนแทน
     const what = t.unit_barcode
-      ? `· <span style="font-family:var(--font-mono);font-size:10px;">${esc(t.unit_barcode)}</span>`
+      ? `· <span style="font-family:var(--font-mono);">${esc(t.unit_barcode)}</span>`
       : (Number(t.qty) > 0 ? `· ${Number(t.qty)} ชิ้น` : '');
     return `
       <div class="txn-item">
