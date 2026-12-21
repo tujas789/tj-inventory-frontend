@@ -136,7 +136,7 @@ const APP_TEXT = {
   printq: {
     title:      '🕘 ประวัติการปริ้น',
     refreshBtn: '🔄 รีเฟรช',
-    summaryTpl: 'ทั้งหมด <b>{n}</b> รายการ (โชว์ล่าสุด {shown})',
+    summaryTpl: 'ทั้งหมด <b>{n}</b> รายการ (โหลดล่าสุด {shown})',
     empty:      'ยังไม่มีประวัติ — รับเข้าจากแอปหลักแล้วรายการจะมาอยู่ที่นี่',
     metaTpl:    'รับ {recv} · Lot {lot} · {n} ดวง · โดย {user}',
     reprintBtn: '🖨️ พิมพ์ซ้ำ',

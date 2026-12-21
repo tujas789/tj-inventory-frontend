@@ -65,11 +65,6 @@
       transition: color .15s, border-color .15s;
     }
     .topbar-app-link:hover { color: var(--ink); border-color: var(--ink); }
-    .last-updated {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--muted);
-    }
 
     /* ─── Main layout ─── */
     .main { max-width: 1100px; margin: 0 auto; padding: 48px 32px 96px; }
@@ -173,9 +168,6 @@
       .topbar-brand { font-size: 17px; }
       .topbar-right { gap: 8px; }
       .topbar-app-link { padding: 6px 8px; }
-    }
-    @media (max-width: 400px) {      /* มือถือ ≤400px: ซ่อนเวลาอัปเดตใน topbar (ยังมี "อัปเดตอัตโนมัติ" ใต้หัวข้อ) กันลิงก์ 14px ล้นขวา */
-      .last-updated { display: none; }
     }
 
     /* ─── Panel ─── */
@@ -434,7 +426,7 @@
     .section-heading{ font-size: 24px; } .section-heading em{ font-size: 20px; }
     .panel-title{ font-size: 20px; }
     .topbar-brand{ letter-spacing: 0; }
-    .last-updated,.kpi-sub,.product-id,.qty-unit,.lot-no-txt,.lot-exp,.expiry-meta,.txn-detail,.txn-time{ font-size: 12px; }
+    .kpi-sub,.product-id,.qty-unit,.lot-no-txt,.lot-exp,.expiry-meta,.txn-detail,.txn-time{ font-size: 12px; }
     .topbar-app-link,.panel-action,.stock-table td,.lot-line,.expiry-name,.txn-product{ font-size: 14px; }
     .qty-num{ font-size: 20px; }
     /* ปัดจุดที่หลุดสเกล (2026-12-18 · เจ้าของเคาะ) · ข้อความที่ต้องอ่านอยู่ในสเกลเสมอ
@@ -456,7 +448,6 @@
 <header class="topbar">
   <a class="topbar-brand" href="#">TJ Inventory</a>
   <div class="topbar-right">
-    <span class="last-updated" id="lastUpdated">—</span>
     <a class="topbar-app-link" href="index.html">
       <span style="vertical-align:-2px; margin-right:4px;">🫗</span>เปิดหน้าเบิก/รับเข้า
     </a>
@@ -468,7 +459,7 @@
 
   <!-- ── Page header ── -->
   <div class="reveal" style="margin-bottom:40px;">
-    <p class="section-label">ภาพรวมสต๊อก · อัปเดตอัตโนมัติ</p>
+    <p class="section-label">ภาพรวมสต๊อก · <span id="lastUpdated">ยังไม่ได้อัปเดต</span></p>
     <h1 class="section-heading">
       สินค้าคงคลัง<br><em>TJ Construction</em>
     </h1>
@@ -597,9 +588,9 @@
 </main>
 
 <!-- [T-088] ใช้ API layer กลางร่วมกับหน้าแอป (สวิตช์ ?backend= · ?demo · timeout มาด้วย) -->
-<script src="app-text.js?v=20261218a"></script>
+<script src="app-text.js?v=20261222a"></script>
 <script src="api.js?v=20261130c"></script>
-<script src="show-more.js?v=20261217a"></script>
+<script src="show-more.js?v=20261222a"></script>
 <script>
 const MORE = { btnClass: 'panel-action' };   // [T-091] ปุ่มดูเพิ่มหน้าตาเดียวกับปุ่มรีเฟรชของการ์ด
 /* ──────────────────────────────
@@ -656,7 +647,9 @@ function loadOverview() {
       return res;
     })
     .catch(e => { showError('expiryListWrap', e.message); return null; });
-  return Promise.all([stockP, expiryP]).then(([st, ex]) => { updateKPI(st, ex); updateTimestamp(); });
+  return Promise.all([stockP, expiryP]).then(([st, ex]) => { updateKPI(st, ex);
+    if (st && ex) updateTimestamp();   // [T-096] โหลดล้ม = ยอดบนจอยังเป็นของเก่า ห้ามขึ้นเวลาใหม่
+  });
 }
 
 // ตาราง + กล่องหมดสต๊อกพึ่งข้อมูลก้อนเดียวกัน → ล้มก็ต้องบอกทั้งคู่ (ไม่งั้นกล่องค้าง "กำลังโหลด")
@@ -931,7 +924,7 @@ function skeletonRows(n) {
 function updateTimestamp() {
   const el = document.getElementById('lastUpdated');
   const now = new Date();
-  el.textContent = 'อัปเดต ' + now.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit' });
+  el.textContent = 'อัปเดต ' + now.toLocaleString('th-TH', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
 }
 
 /* ──────────────────────────────

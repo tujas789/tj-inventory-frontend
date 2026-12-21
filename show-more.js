@@ -24,8 +24,7 @@ function limitList(wrap, itemSel, opts) {
   btn.type = 'button';
   btn.className = (btnClass + ' show-more').trim();
   const label = () => {
-    const tpl = (window.APP_TEXT && APP_TEXT.common.showMoreTpl) || 'ดูเพิ่มอีก {n} รายการ';
-    btn.textContent = tpl.replace('{n}', items.length - shown);
+    btn.textContent = tf(APP_TEXT.common.showMoreTpl, { n: items.length - shown });
   };
   label();
   btn.onclick = () => {
