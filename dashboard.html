@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="tokens.css?v=20261222a">
+  <link rel="stylesheet" href="tokens.css?v=20261224c">
   <style>
     /* ─── Reset & Root ─── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -21,6 +21,7 @@
     .hidden { display: none !important; }
     .more-hidden { display: none !important; }   /* [T-091] รายการที่รอกด "ดูเพิ่ม" (show-more.js) */
     .panel-action.show-more { margin: 8px auto; }
+    .seg { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 
     /* พื้น dot-grid ทั้งหน้า = กระดาษเครื่องมือบนพื้นครีม */
     body {
@@ -44,9 +45,9 @@
     }
     .topbar-brand {
       font-family: var(--font-serif);
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 600;
-      color: var(--coral);
+      color: var(--ink);
       letter-spacing: -0.01em;
       text-decoration: none;
       white-space: nowrap;           /* CkSakura กว้างกว่า Cormorant — กันชื่อแอปตกบรรทัดบนมือถือ */
@@ -56,15 +57,11 @@
       white-space: nowrap;
     }
     .topbar-app-link {
-      font-size: 13px;
-      color: var(--muted);
-      text-decoration: none;
-      border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 4px;
-      transition: color .15s, border-color .15s;
+      display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px;
+      background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-btn); box-shadow: 2px 2px 0 var(--drop);
+      font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap;
     }
-    .topbar-app-link:hover { color: var(--ink); border-color: var(--ink); }
+    @media (hover: hover) { .topbar-app-link:hover { background: var(--ink); color: var(--bg); } }
 
     /* ─── Main layout ─── */
     .main { max-width: 1100px; margin: 0 auto; padding: 48px 32px 96px; }
@@ -87,19 +84,19 @@
       line-height: 1.1;
       margin-bottom: 32px;
     }
-    .section-heading em { font-style: normal; color: var(--coral); font-weight: 500; font-size: 26px; }
+    .section-heading em { font-style: normal; color: var(--coral2); font-weight: 500; font-size: 26px; }
 
     /* ─── KPI Bento Grid ─── */
     .kpi-grid {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1fr;
+      grid-template-columns: repeat(4, 1fr);
       gap: 1px;
       background: var(--edge);
       border: 1px solid var(--edge);
       border-radius: 8px;
-      box-shadow: 4px 4px 0 var(--drop);
+      box-shadow: var(--shadow-card);
       overflow: hidden;
-      margin-bottom: 48px;
+      margin-bottom: 24px;
     }
     .kpi-card {
       background: var(--surface);
@@ -130,25 +127,15 @@
       font-size: 12px;
       color: var(--muted);
     }
-    .kpi-badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 10px; font-weight: 500;
-      letter-spacing: 0.05em; text-transform: uppercase;
-      padding: 3px 8px;
-      border-radius: 9999px;
-    }
-    .kpi-badge.red    { background: var(--red-bg);    color: var(--red-ink); }
-    .kpi-badge.yellow { background: var(--yellow-bg); color: var(--yellow-ink); }
-    .kpi-badge.green  { background: var(--green-bg);  color: var(--green-ink); }
-    .kpi-badge.blue   { background: var(--blue-bg);   color: var(--blue-ink); }
 
     /* ─── Two-column layout ─── */
     .cols {
       display: grid;
       grid-template-columns: 1.4fr 1fr;
       gap: 24px;
-      margin-bottom: 48px;
+      align-items: start;
     }
+    .main > .panel { margin-top: 24px; }
     @media (max-width: 860px) {
       .cols { grid-template-columns: 1fr; }
       .kpi-grid { grid-template-columns: 1fr 1fr; }
@@ -156,18 +143,15 @@
     @media (max-width: 560px) {
       .main { padding: 32px 16px 80px; }
       .topbar { padding: 0 16px; gap: 12px; }
-      .topbar-brand { font-size: 19px; }
       .topbar-right { gap: 10px; }
-      .topbar-app-link { padding: 6px 12px; }
       /* [T-091] มือถือ: การ์ดตัวเลข 2×2 (เดิมใบละแถว กินจอแรกทั้งจอ) */
-      .kpi-grid { grid-template-columns: 1fr 1fr; margin-bottom: 32px; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
       .kpi-card, .kpi-card:first-child, .kpi-card:last-child { padding: 18px 16px 16px; border-radius: 0; }
       .kpi-value { font-size: 30px; }
     }
     @media (max-width: 380px) {      /* จอแคบสุด (360) — ให้ topbar พอดีบรรทัดเดียว */
-      .topbar-brand { font-size: 17px; }
       .topbar-right { gap: 8px; }
-      .topbar-app-link { padding: 6px 8px; }
+      .topbar-app-link { padding: 0 8px; }
     }
 
     /* ─── Panel ─── */
@@ -175,7 +159,7 @@
       background: var(--surface);
       border: 1px solid var(--edge);
       border-radius: 8px;
-      box-shadow: 4px 4px 0 var(--drop);
+      box-shadow: var(--shadow-card);
       overflow: hidden;
     }
     .panel-head {
@@ -223,6 +207,7 @@
       font-weight: 500;
       padding: 10px 24px;
       text-align: left;
+      white-space: nowrap;
     }
     .stock-table th:last-child { text-align: right; }
     .stock-table tbody tr {
@@ -237,7 +222,7 @@
       font-size: 13px;
       color: var(--ink-2);
     }
-    .stock-table td:last-child { text-align: right; }
+    .stock-table td:last-child { text-align: right; white-space: nowrap; }
     .product-name { font-weight: 500; color: var(--ink); }
     .product-id   {
       font-family: var(--font-mono);
@@ -252,6 +237,7 @@
       color: var(--coral2);
       letter-spacing: -0.01em;
     }
+    .qty-num.zero { color: var(--mut2); }
     .qty-unit { font-size: 11px; color: var(--muted); margin-left: 3px; }
 
     /* Lot expand row */
@@ -264,7 +250,7 @@
       border-top: 1px solid var(--border);
     }
     .lot-line {
-      display: flex;
+      display: flex; flex-wrap: wrap; gap: 4px 10px;
       align-items: center;
       justify-content: space-between;
       padding: 6px 0;
@@ -273,7 +259,9 @@
       color: var(--ink-2);
     }
     .lot-line:last-child { border-bottom: none; }
-    .lot-line-left { display: flex; align-items: center; gap: 10px; }
+    .lot-line-left { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+    .lot-line span { white-space: nowrap; }
+    .lot-line .lot-no-txt { white-space: normal; overflow-wrap: anywhere; }
     .lot-no-txt {
       font-family: var(--font-mono);
       font-size: 11px;
@@ -325,7 +313,7 @@
     .txn-body { flex: 1; min-width: 0; }
     .txn-product { font-size: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .txn-detail  { font-size: 11px; color: var(--muted); }
-    .txn-time    { font-family: var(--font-mono); font-size: 10px; color: var(--muted); flex-shrink: 0; }
+    .txn-time    { font-family: var(--font-sans); font-size: 10px; color: var(--muted); flex-shrink: 0; }
 
     /* ─── Empty state ─── */
     .empty-state {
@@ -354,14 +342,12 @@
     .reveal.visible { opacity: 1; transform: none; }
 
     /* ─── Misc ─── */
-    .divider { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
-
     .tag {
       display: inline-flex; align-items: center; gap: 4px;
       font-size: 10px; font-weight: 500;
       letter-spacing: 0.05em; text-transform: uppercase;
       padding: 3px 8px; border-radius: 9999px;
-      background: var(--bg); color: var(--muted);
+      background: var(--bg); color: var(--ink-2);
       border: 1px solid var(--border);
     }
 
@@ -374,8 +360,9 @@
       width: 100%;
       background: #fff;
       border: 1px solid var(--edge);
-      border-radius: 6px;
+      border-radius: var(--r-btn);
       padding: 8px 12px;
+      min-height: 44px;
       font-family: var(--font-sans);
       font-size: 13px;
       color: var(--ink-2);
@@ -420,7 +407,7 @@
     .btn-primary:active { transform: translate(3px,3px); box-shadow: none; }
     /* ─── type scale (2026-12-18 แบบ C) — สเกลเดียวกับ style.css: 12/14/16/20/24
        ป้ายกำกับไทย: ไม่ uppercase ไม่เว้นตัวอักษร · CkSakura เหลือเฉพาะชื่อแอป (.topbar-brand) · ตัวเลข KPI ใหญ่คง mono ───── */
-    .section-label,.kpi-label,.kpi-badge,.stock-table th,.expiry-badge,.tag{
+    .section-label,.kpi-label,.stock-table th,.expiry-badge,.tag{
       font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
     .section-heading,.panel-title{ font-family: var(--font-sans); font-weight: 600; letter-spacing: 0; }
     .section-heading{ font-size: 24px; } .section-heading em{ font-size: 20px; }
@@ -432,12 +419,17 @@
     /* ปัดจุดที่หลุดสเกล (2026-12-18 · เจ้าของเคาะ) · ข้อความที่ต้องอ่านอยู่ในสเกลเสมอ
        ตัวโชว์: ชื่อแอป 24 (มือถือ 20) · ตัวเลข KPI 32 = ขนาดพิเศษชุดเดียวนอกสเกล (เดิม 22/19/17 และ 38/30) */
     .search-input,.empty-state,.btn-primary,.kpi-label > span{ font-size: 14px; }
-    .topbar-brand{ font-size: 24px; }
+    @media (min-width: 561px) { .topbar-brand{ font-size: 24px; } }
     .kpi-value{ font-size: 32px; }
-    @media (max-width: 560px) { .topbar-brand{ font-size: 20px; } }
+    /* [T-100] หัวการ์ด ช่องค้นหา และแถว ชิดซ้ายแนวเดียวกัน · ปุ่มข้อความท้ายหัวการ์ดชิดขอบขวา */
+    .panel-head .panel-action:last-child { margin-right: -12px; }
+    @media (max-width: 560px) {
+      .panel-head, .search-wrap, .print-msg, .stock-table th, .stock-table td, .lot-expand-row td,
+      .expiry-item, .txn-item, .empty-state { padding-inline: 16px; }
+    }
     /* ─── [T-099] ปุ่มปริ้น + ใบสต๊อก A4 ─── */
     .panel-actions { display: flex; align-items: center; }
-    @media (max-width: 380px) { .panel-actions .panel-action { padding-inline: 6px; } .panel-actions .panel-action > span { display: none; } }   /* จอ 360: ตัดไอคอน ให้ชื่อการ์ด + 2 ปุ่มอยู่บรรทัดเดียว */
+    @media (max-width: 380px) { .panel-actions .panel-action { padding-inline: 6px; } .panel-head .panel-action:last-child { margin-right: -6px; } .panel-actions .panel-action > span { display: none; } }   /* จอ 360: ตัดไอคอน ให้ชื่อการ์ด + 2 ปุ่มอยู่บรรทัดเดียว */
     .panel-action:disabled { opacity: .6; cursor: progress; }
     .print-msg { padding: 10px 24px; font-size: 14px; color: var(--red-ink); border-bottom: 1px solid var(--border); }
     #stockSheet { display: none; }
@@ -475,10 +467,10 @@
 
 <!-- ─── Topbar ─── -->
 <header class="topbar">
-  <a class="topbar-brand" href="#">TJ Inventory</a>
+  <a class="topbar-brand" href="#">🫧 TJ Inventory</a>
   <div class="topbar-right">
     <a class="topbar-app-link" href="index.html">
-      <span style="vertical-align:-2px; margin-right:4px;">🫗</span>เปิดหน้าเบิก/รับเข้า
+      🫗 เปิดหน้าเบิก/รับเข้า
     </a>
   </div>
 </header>
@@ -543,7 +535,7 @@
     <!-- Expiring lots -->
     <div class="panel reveal" style="--delay:80ms">
       <div class="panel-head">
-        <span class="panel-title">ล็อตใกล้หมดอายุ</span>
+        <span class="panel-title">หมดอายุและใกล้หมด</span>
         <span class="tag" id="expiryCountTag">—</span>
       </div>
       <div id="expiryListWrap">
@@ -571,7 +563,7 @@
   </div>
 
   <!-- ── Stock by product (full width) ── -->
-  <div class="panel reveal" style="--delay:0ms; margin-top:24px;">
+  <div class="panel reveal" style="--delay:0ms">
     <div class="panel-head">
       <span class="panel-title">สต๊อกแยกชนิด</span>
       <div class="panel-actions">
@@ -595,19 +587,9 @@
     </div>
   </div>
 
-  <hr class="divider reveal">
-
-  <!-- ── Recent transactions (full width) ── -->
-  <div class="reveal" style="margin-bottom:24px; --delay:0ms">
-    <p class="section-label">บันทึกการเคลื่อนไหว</p>
-    <h2 class="section-heading" style="margin-bottom:24px;">
-      รายการล่าสุด
-    </h2>
-  </div>
-
   <div class="panel reveal" style="--delay:80ms">
     <div class="panel-head">
-      <span class="panel-title">Transaction Log</span>
+      <span class="panel-title">รายการล่าสุด</span>
       <button class="panel-action" onclick="loadTransactions()">
         <span>🔄</span> รีเฟรช
       </button>
@@ -626,7 +608,7 @@
 <section id="stockSheet"></section>
 
 <!-- [T-088] ใช้ API layer กลางร่วมกับหน้าแอป (สวิตช์ ?backend= · ?demo · timeout มาด้วย) -->
-<script src="app-text.js?v=20261222a"></script>
+<script src="app-text.js?v=20261224c"></script>
 <script src="api.js?v=20261130c"></script>
 <script src="show-more.js?v=20261222a"></script>
 <script src="stock-form.js?v=20261224b"></script>
@@ -748,7 +730,7 @@ function renderStockTable(rows) {
       </td>
       <td><span class="tag">${esc(r.unit_of_measure || '—')}</span></td>
       <td>
-        <span class="qty-num">${r.in_stock}</span>
+        <span class="qty-num${Number(r.in_stock) ? '' : ' zero'}">${r.in_stock}</span>
         <span class="qty-unit">ชิ้น</span>
       </td>
     </tr>
@@ -815,16 +797,16 @@ function renderLotInner(el, res) {
     const dl = daysLeft(l.expiry_date);
     let badge = '';
     if (dl !== null) {
-      if      (dl <  0)  badge = `<span class="expiry-badge expired">หมดอายุ ${Math.abs(dl)} วัน</span>`;
-      else if (dl <= warn) badge = `<span class="expiry-badge warn">เหลือ ${dl} วัน</span>`;
-      else               badge = `<span style="font-size:12px;color:var(--muted)">เหลือ ${dl} วัน</span>`;
+      if      (dl <  0)  badge = `<span class="expiry-badge expired">${tf(APP_TEXT.badge.expiredTpl, { n: Math.abs(dl) })}</span>`;
+      else if (dl <= warn) badge = `<span class="expiry-badge warn">${tf(APP_TEXT.badge.warnTpl, { n: dl })}</span>`;
+      else               badge = `<span style="font-size:12px;color:var(--muted)">${tf(APP_TEXT.badge.leftTpl, { n: dl })}</span>`;
     }
     return `<div class="lot-line">
       <div class="lot-line-left">
         <span class="lot-no-txt">${esc(l.lot_no || l.lot_id)}</span>
-        <span class="lot-exp">หมดอายุ ${esc(l.expiry_date || '—')}</span>
+        <span class="lot-exp">หมดอายุ ${esc(fmtExpiry(l.expiry_date) || '—')}</span>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
         <span class="lot-qty">${l.in_stock} ชิ้น</span>
         ${badge}
       </div>
@@ -955,11 +937,11 @@ function renderExpiryList(res) {
       <div>
         <div class="expiry-name">${esc(r.product_name)}</div>
         <div class="expiry-meta">
-          Lot ${esc(r.lot_no || r.lot_id)} · ${esc(r.expiry_date)} · ${r.in_stock} ชิ้น
+          ${segs(APP_TEXT.expiry.shortMetaTpl, { lot: esc(r.lot_no || r.lot_id), exp: esc(fmtExpiry(r.expiry_date)), n: r.in_stock })}
         </div>
       </div>
       <span class="expiry-badge ${r.level}">
-        ${r.level === 'expired' ? 'หมด ' + Math.abs(r.days_left) + ' วัน' : 'เหลือ ' + r.days_left + ' วัน'}
+        ${r.level === 'expired' ? tf(APP_TEXT.badge.expiredTpl, { n: Math.abs(r.days_left) }) : tf(APP_TEXT.badge.warnTpl, { n: r.days_left })}
       </span>
     </div>
   `).join('');
@@ -1036,10 +1018,10 @@ function daysLeft(dateStr) {
 function relativeTime(iso) {
   if (!iso) return '—';
   const diff = Math.floor((Date.now() - Date.parse(iso)) / 1000);
-  if (diff < 60)   return diff + 'วิ';
-  if (diff < 3600) return Math.floor(diff / 60) + 'นาที';
-  if (diff < 86400)return Math.floor(diff / 3600) + 'ชม.';
-  return Math.floor(diff / 86400) + 'วัน';
+  if (diff < 60)   return diff + ' วิ';
+  if (diff < 3600) return Math.floor(diff / 60) + ' นาที';
+  if (diff < 86400)return Math.floor(diff / 3600) + ' ชม.';
+  return Math.floor(diff / 86400) + ' วัน';
 }
 function showError(id, msg) {
   document.getElementById(id).innerHTML =

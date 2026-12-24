@@ -59,6 +59,7 @@ function doLogout(){
   $('pinInput').value=''; $('pinInput').focus();
 }
 function enterApp(){
+  if($('tab-receive').classList.contains('recv-done')) resetReceive();   // [T-100] คนถัดไปต้องเจอฟอร์มว่าง
   $('whoName').textContent=CURRENT.display_name;
   $('login').classList.add('hidden'); $('app').classList.remove('hidden');
   // [T-066] แท็บจัดการโชว์เฉพาะ admin — แค่ UX ซ่อนปุ่ม เกราะจริงคือ ADMIN_ACTIONS เช็ค role ฝั่ง server (ADR-0005)
@@ -148,7 +149,7 @@ function renderRecent(){
   $('recent').innerHTML=recent.slice(0,10).map(r=>{
     // [review I2] ใช้เวลาที่เบิกจริง (r.at) — เดิมใช้เวลาตอน render ทุกแถวเลยโชว์เวลาเดียวกันหมด
     const tm=new Date(r.at||Date.now()).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
-    return `<div class="item"><div class="top"><div><div class="name">${esc(r.product_name||r.unit_barcode)}</div><div class="meta">${esc(r.unit_barcode)} • ${APP_TEXT.recent.lotPrefix} ${esc(r.lot_no||'-')}</div></div><div class="muted">${tm}</div></div></div>`;
+    return `<div class="item"><div class="top"><div><div class="name">${esc(r.product_name||r.unit_barcode)}</div><div class="meta"><span class="bc">${esc(r.unit_barcode)}</span> · ${APP_TEXT.recent.lotPrefix} ${esc(r.lot_no||'-')}</div></div><div class="muted">${tm}</div></div></div>`;
   }).join('');
 }
 
@@ -656,7 +657,7 @@ function renderReceiveResult(res){
   $('recvResultBody').innerHTML=
     `<div class="item">
        <div class="name">${esc(res.product_name||res.product_id)}</div>
-       <div class="meta">${tf(APP_TEXT.receive.resultMetaTpl,{lot:esc(res.lot_id), n:res.unit_barcodes.length, txn:esc(res.txn_id)})}</div>
+       <div class="meta">${segs(APP_TEXT.receive.resultMetaTpl,{lot:esc(res.lot_id), n:res.unit_barcodes.length, txn:esc(res.txn_id)})}</div>
      </div>
      <div style="margin-top:10px">
        <div class="muted" style="margin-bottom:4px">${APP_TEXT.receive.barcodeListHead}</div>
@@ -664,6 +665,9 @@ function renderReceiveResult(res){
      </div>`;
   $('printBtn').textContent=tf(APP_TEXT.receive.printBtnTpl,{n:res.unit_barcodes.length});
   $('recvResult').classList.remove('hidden');
+  if(camReaderId==='readerRecv') stopCam();   // [T-100] ฟอร์มถูกซ่อน ห้ามกล้องค้างเปิด
+  $('tab-receive').classList.add('recv-done');
+  if(!$('tab-receive').classList.contains('hidden')) window.scrollTo(0,0);   // สลับแท็บไปก่อนผลมาถึง = ไม่เลื่อนแท็บอื่น
 }
 
 function resetReceive(){
@@ -672,6 +676,7 @@ function resetReceive(){
   $('newProductName').value=''; $('newProductUom').value=''; $('newProductVbc').value='';
   hideNewProductForm();
   $('recvResult').classList.add('hidden');
+  $('tab-receive').classList.remove('recv-done');
   lastReceive=null;
   receiveTabInited=false; initReceiveTab();  // refresh dropdown (กรณีสร้างชนิดใหม่)
   $('recvVbcInput').focus();
@@ -775,12 +780,13 @@ function renderStock(res){
     const pid=String(r.product_id||'').replace(/[^\w-]/g,'');
     return `<div class="item stock-row ${r.in_stock<=0?'zero':''}" data-name="${esc(nm.toLowerCase())}">
       <div class="top" onclick="toggleStockLots('${pid}')" role="button" tabindex="0" aria-expanded="false" aria-controls="lots-${pid}">
-        <div><div class="name">${esc(nm)}</div><div class="meta">${esc(r.product_id)}</div></div>
+        <div><div class="name">${esc(nm)}</div><div class="meta bc">${esc(r.product_id)}</div></div>
         <div class="stock-qty"><b>${r.in_stock}</b> <span class="muted">${APP_TEXT.stock.unit}</span> <span class="chev" aria-hidden="true">▾</span></div>
       </div>
       <div class="lot-detail hidden" id="lots-${pid}"></div>
     </div>`;
   }).join('');
+  filterStock();
 }
 
 // กดที่ชนิด → ขยาย/ยุบ + โหลดรายล็อต (lazy, โหลดครั้งเดียว)
@@ -832,10 +838,10 @@ function renderLots(lots, warnDays){
     return `<div class="lot-block">
       <div class="lot-line" onclick="toggleLotUnits('${lid}')" role="button" tabindex="0"
            aria-expanded="false" aria-controls="units-${lid}">
-        <div><span class="lot-no">${esc(l.lot_no||l.lot_id)}</span>
-          <span class="muted">${tf(APP_TEXT.stock.lotExpiryTpl,{exp:esc(l.expiry_date||'-')})}</span></div>
-        <div class="lot-right"><b>${l.in_stock}</b> <span class="muted">${APP_TEXT.stock.unit}</span> ${tag}
+        <span class="lot-no">${esc(l.lot_no||l.lot_id)}</span>
+        <div class="lot-right"><b>${l.in_stock}</b> <span class="muted">${APP_TEXT.stock.unit}</span>
           <span class="chev" aria-hidden="true">▾</span></div>
+        <div class="lot-sub"><span class="muted">${tf(APP_TEXT.stock.lotExpiryTpl,{exp:esc(fmtExpiry(l.expiry_date)||'-')})}</span> ${tag}</div>
       </div>
       <div class="unit-detail hidden" id="units-${lid}"></div>
     </div>`;
@@ -876,7 +882,7 @@ function renderUnits(units){
     if(inStock) right=`<span class="unit-ok">${APP_TEXT.stock.unitInStock}</span>`;
     else if(u.status==='void') right=`<span class="badge expired">${APP_TEXT.stock.unitVoid}</span>`;
     else right=`<span class="muted">${tf(APP_TEXT.stock.unitIssuedTpl,
-          {user:esc(u.issued_by||'-'), date:esc((u.issued_at||'').substring(0,10)||'-')})}</span>`;
+          {user:esc(u.issued_by||'-'), date:esc(fmtExpiry((u.issued_at||'').substring(0,10))||'-')})}</span>`;
     return `<div class="unit-line ${inStock?'':'issued'}"><span class="bc">${esc(u.unit_barcode)}</span>${right}</div>`;
   }).join('');
 }
@@ -888,6 +894,7 @@ function filterStock(){
     const nm=row.getAttribute('data-name')||'';
     row.classList.toggle('hidden', q!=='' && nm.indexOf(q)<0);
   });
+  limitList('stockList','.stock-row',{btnClass:'ghost sm'});   // [T-100] โชว์ทีละ 10
 }
 
 /* ===== ใกล้หมดอายุ (FEFO — T-009) ===== */
@@ -903,7 +910,7 @@ function initExpiryTab(){
 }
 function renderExpiry(res){
   $('expirySummary').innerHTML=
-    tf(APP_TEXT.expiry.summaryTpl,{warn:res.warn_days, expired:res.expired_count, warnCount:res.warn_count});
+    segs(APP_TEXT.expiry.summaryTpl,{warn:res.warn_days, expired:res.expired_count, warnCount:res.warn_count});
   if(!res.rows.length){
     $('expiryList').innerHTML=`<div class="empty">${tf(APP_TEXT.expiry.emptyTpl,{warn:res.warn_days})}</div>`;
     return;
@@ -912,10 +919,8 @@ function renderExpiry(res){
     const badge = r.level==='expired'
       ? `<span class="badge expired">${tf(APP_TEXT.badge.expiredTpl,{n:Math.abs(r.days_left)})}</span>`
       : `<span class="badge warn">${tf(APP_TEXT.badge.warnTpl,{n:r.days_left})}</span>`;
-    return `<div class="item ${r.level}"><div class="top">
-      <div><div class="name">${esc(r.product_name)}</div>
-      <div class="meta">${tf(APP_TEXT.expiry.metaTpl,{lot:esc(r.lot_no||r.lot_id), exp:esc(r.expiry_date), n:r.in_stock})}</div></div>
-      ${badge}</div></div>`;
+    return `<div class="item ${r.level}"><div class="top"><div class="name">${esc(r.product_name)}</div>${badge}</div>
+      <div class="meta">${segs(APP_TEXT.expiry.metaTpl,{lot:esc(r.lot_no||r.lot_id), exp:esc(fmtExpiry(r.expiry_date)), n:r.in_stock})}</div></div>`;
   }).join('');
 }
 

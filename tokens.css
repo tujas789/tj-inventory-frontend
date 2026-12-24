@@ -32,6 +32,7 @@
   --ci-sun:#ffa110;
   --ci-green:#5db872;
   --ci-danger:#d11a2a;   /* แดง LabLink: บนการ์ด 5.2:1 · ตัวขาวบนแดง 5.4:1 */
+  --ci-danger-ink:#a81420;   /* [T-100] ตัวแดงบนพื้นจางแดง 5.2:1 */
   --ci-warn:#d98a2b;       /* amber "ใกล้หมดอายุ" — แยกจาก coral accent (T-040) · ใช้เป็นเส้นขอบ/พื้นจางเท่านั้น
                              ห้ามใช้เป็นสีตัวหนังสือ (บนการ์ดได้แค่ 2.6:1) */
   --ci-warn-fill:#f5b041;  /* [T-097] พื้นทึบของป้าย "ใกล้หมดอายุ" · ตัวหมึกบนนี้ 10:1 (เจ้าของเลือกแบบ B) */
@@ -42,13 +43,13 @@
      ปุ่ม/ช่องกรอก/barcode/ตัวเลข ยังใช้ --sans/--mono (ฟอนต์ลายมืออ่านทั้งวันเหนื่อยตา) */
   --serif:'CkSakura','Sukhumvit Set',Garamond,serif;
   --sans:'TJ DB Local','IBM Plex Sans Thai','Sukhumvit Set',-apple-system,'Segoe UI',sans-serif;
-  --mono:'JetBrains Mono','IBM Plex Mono',ui-monospace,monospace;
+  --mono:'JetBrains Mono','IBM Plex Mono',ui-monospace,'TJ DB Local','IBM Plex Sans Thai',monospace;   /* [T-100] ตัวไทยตกไปฟอนต์แอป */
 
   /* ─── alias: style.css (index.html, print-history.html) ─── */
   --bg:var(--ci-canvas);
   --card:var(--ci-card); --card2:#f1efe6; --panel:#ece9e0;
   --ink:var(--ci-ink); --line:var(--ci-ink);
-  --txt:#4f4a40; --mut:#6b6558;   /* mut: บนพื้น 4.56 · บนการ์ด 5.54:1 */ --mut2:#8a8476; --hair:#cfcabd;
+  --txt:#4f4a40; --mut:#6b6558;   /* mut: บนพื้น 4.56 · บนการ์ด 5.54:1 */ --mut2:#6f695c; --hair:#cfcabd;
   --edge:#c8c2b4;   /* ขอบกล่อง/ปุ่ม/ช่อง (แทนหมึกดำ — โทน LabLink) */
   --drop:#dcd7cb;   /* เงาแข็งสีอ่อน */
   --coral:var(--ci-primary); --coral2:var(--ci-primary-2);
@@ -58,6 +59,8 @@
   --screen:#e7f3ea; --screenink:#2f7a45;
   --gold:var(--ci-primary); --gold2:var(--ci-primary-2);
   --r-btn:8px; --r-card:12px;
+  --shadow-card:0 1px 2px rgba(20,20,19,.06);
+  --chev:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='%23141413' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>");
   --p-border:1.5px; --p-shadow:4px;
 
   /* ─── alias: dashboard.html ─── */
@@ -65,7 +68,7 @@
   --border:var(--edge); --border-2:rgba(20,20,19,0.07);
   --ink-2:#4f4a40; --muted:#6b6558;
   --font-sans:var(--sans); --font-serif:var(--serif); --font-mono:var(--mono);
-  --red-bg:rgba(209,26,42,0.10);     --red-ink:var(--ci-danger);
+  --red-bg:rgba(209,26,42,0.10);     --red-ink:var(--ci-danger-ink);
   --blue-bg:rgba(93,184,166,0.16);   --blue-ink:#3f8f7e;   /* teal สำหรับ "เบิก" */
   --green-bg:rgba(93,184,114,0.16);  --green-ink:#2f7a45;
   --yellow-bg:rgba(217,138,43,0.16); --yellow-ink:var(--ci-warn-ink); /* amber "ใกล้หมด" (T-040) */

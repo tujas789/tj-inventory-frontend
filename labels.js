@@ -9,12 +9,6 @@
      ขวา (flex:1) = ชื่อ → รับ DD/MM/YY → Code128 เต็มกว้าง (แท่งอ้วน — ADR-0003) → EXP + เลข barcode
 */
 
-/** แปลง 'YYYY-MM-DD' → 'DD/MM/YY' สำหรับโชว์บนฉลาก */
-function fmtExpiry(d){
-  const p=String(d||'').split('-');
-  if(p.length!==3) return d||'';
-  return p[2]+'/'+p[1]+'/'+p[0].slice(2);
-}
 /** วันที่วันนี้ตามเครื่อง 'YYYY-MM-DD' — fallback ของ received_at (T-031) */
 function todayLocalIso(){
   const d=new Date();

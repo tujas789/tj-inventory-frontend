@@ -14,23 +14,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=20261222a">
-<link rel="stylesheet" href="style.css?v=20261222a">
+<link rel="stylesheet" href="tokens.css?v=20261224c">
+<link rel="stylesheet" href="style.css?v=20261224c">
 </head>
 <body>
 
 <div id="app">
   <header>
-    <h1 data-text="printq.title">🕘 ประวัติการปริ้น</h1>
+    <h1 data-text="app.brand">🫧 TJ Inventory</h1>
     <div class="who">
-      <a href="index.html" class="muted" data-text="printq.backLink">← กลับหน้าแอป</a>
+      <a href="index.html" class="nav-link" data-text="printq.backLink">← กลับหน้าแอป</a>
     </div>
   </header>
 
   <section class="wrap">
     <div class="card">
-      <h2><span data-text="printq.title">🕘 ประวัติการปริ้น</span> <button class="ghost sm" style="margin-left:auto" onclick="initHistory()" data-text="printq.refreshBtn">🔄 รีเฟรช</button></h2>
-      <div id="histSummary" class="muted" style="margin-bottom:10px" data-text="common.loading">กำลังโหลด...</div>
+      <h2><span data-text="printq.title">🕘 ประวัติการปริ้น</span> <button class="ghost sm push-r" onclick="initHistory()" data-text="printq.refreshBtn">🔄 รีเฟรช</button></h2>
+      <div id="histSummary" class="muted summary" data-text="common.loading">กำลังโหลด...</div>
       <div id="histList"></div>
     </div>
   </section>
@@ -39,9 +39,9 @@
 <div id="toast" class="toast"></div>
 
 <!-- ลำดับ script สำคัญ: app-text → api → labels → ส่วนของหน้านี้ -->
-<script src="app-text.js?v=20261222a"></script>
+<script src="app-text.js?v=20261224c"></script>
 <script src="api.js?v=20261130c"></script>
-<script src="labels.js?v=20260613"></script>
+<script src="labels.js?v=20261224c"></script>
 <script src="show-more.js?v=20261222a"></script>
 <script>
 /* toast ฉบับย่อ (หน้านี้ไม่โหลด app.js — printLabelItems ใน labels.js เรียกใช้) */
@@ -76,11 +76,11 @@ function renderHistory(res){
     // [T-020 pattern] job_id เข้า onclick → sanitize เหลือ [\w-]
     const jid=String(j.job_id||'').replace(/[^\w-]/g,'');
     const recv=fmtExpiry(String(j.received_at||'').slice(0,10));
-    const meta=tf(APP_TEXT.printq.metaTpl,{recv:esc(recv), lot:esc(j.lot_no||j.lot_id), n:j.qty, user:esc(j.created_by||'-')});
+    const meta=segs('{job} · '+APP_TEXT.printq.metaTpl,{job:esc(j.job_id), recv:esc(recv), lot:esc(j.lot_no||j.lot_id), n:j.qty, user:esc(j.created_by||'-')});
     return `<div class="item"><div class="top">
-      <div><div class="name">${esc(j.product_name)}</div><div class="meta">${esc(j.job_id)} · ${meta}</div></div>
+      <div class="name">${esc(j.product_name)}</div>
       <button class="ghost sm" onclick="doReprint('${jid}')">${APP_TEXT.printq.reprintBtn}</button>
-    </div></div>`;
+    </div><div class="meta">${meta}</div></div>`;
   }).join('');
   limitList('histList', '.item', { btnClass: 'ghost sm' });   // [T-091] โชว์ทีละ 10
 }

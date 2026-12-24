@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=20261222a">
-<link rel="stylesheet" href="style.css?v=20261222a">
+<link rel="stylesheet" href="tokens.css?v=20261224c">
+<link rel="stylesheet" href="style.css?v=20261224c">
 </head>
 <body>
 
@@ -68,7 +68,7 @@
   <!-- ===== Tab: เบิกจ่าย ===== -->
   <section id="tab-issue" class="wrap" role="tabpanel" aria-labelledby="tab-btn-issue">
     <div class="card scanbox">
-      <h2 data-text="issue.title">🫗 เบิกจ่าย — ยิง barcode ตัดสต๊อกทันที</h2>
+      <h2 data-text="issue.title">🫗 ยิง barcode ตัดสต๊อก</h2>
       <input id="issueInput" autocomplete="off"
              data-text-placeholder="issue.placeholder" placeholder="ยิง / พิมพ์ unit_barcode แล้ว Enter">
       <div class="row" data-ui-fill>
@@ -77,7 +77,7 @@
       </div>
       <div id="reader" class="hidden"></div>
       <!-- [T-062] ไฟฉาย — โชว์เฉพาะตอนกล้องเปิดแล้ว + เครื่องรองรับ torch (Android เป็นหลัก; iOS Safari ไม่รองรับ) -->
-      <button id="torchBtnIssue" class="ghost mt8 hidden" onclick="toggleTorch()">🔦 เปิดไฟฉาย</button>
+      <button id="torchBtnIssue" class="ghost hidden" onclick="toggleTorch()">🔦 เปิดไฟฉาย</button>
     </div>
     <div class="card">
       <h2 data-text="recent.title">🕘 เบิกล่าสุด (เซสชันนี้)</h2>
@@ -89,14 +89,14 @@
   <section id="tab-receive" class="wrap hidden" role="tabpanel" aria-labelledby="tab-btn-receive">
 
     <!-- Card 1: เลือกชนิด -->
-    <div class="card">
+    <div class="card recv-form">
       <h2 data-text="receive.productTitle">🧴 เลือกชนิดน้ำยา</h2>
       <div class="scanbox">
         <label data-text="receive.vbcLabel">ยิง barcode กล่อง (ค้นหาชนิดอัตโนมัติ)</label>
         <input id="recvVbcInput" autocomplete="off" data-text-placeholder="receive.vbcPlaceholder" placeholder="ยิง / พิมพ์ barcode กล่อง แล้ว Enter">
-        <button class="ghost mt8" id="camBtnRecv" data-ui-fill onclick="toggleCamRecv()" data-text="receive.camBtn">📸 ใช้กล้องมือถือ</button>
+        <button class="ghost" id="camBtnRecv" data-ui-fill onclick="toggleCamRecv()" data-text="receive.camBtn">📸 ใช้กล้องมือถือ</button>
         <div id="readerRecv" class="hidden"></div>
-        <button id="torchBtnRecv" class="ghost mt8 hidden" onclick="toggleTorch()">🔦 เปิดไฟฉาย</button>
+        <button id="torchBtnRecv" class="ghost hidden" onclick="toggleTorch()">🔦 เปิดไฟฉาย</button>
       </div>
       <label data-text="receive.pickLabel" for="recvProductInput">หรือเลือกจากรายการ</label>
       <!-- [T-075] combobox: พิมพ์ค้นหา + เลือกจากลิสต์ ในช่องเดียว
@@ -105,16 +105,16 @@
       <div class="combo" id="recvProductCombo">
         <input id="recvProductInput" autocomplete="off" role="combobox" aria-expanded="false"
                aria-controls="recvProductList" aria-autocomplete="list" aria-haspopup="listbox"
-               data-text-placeholder="receive.comboPlaceholder" placeholder="พิมพ์ชื่อ/รหัส เพื่อค้นหา — หรือแตะเพื่อดูทั้งหมด">
+               data-text-placeholder="receive.comboPlaceholder" placeholder="ค้นหาชื่อหรือรหัส">
         <button type="button" class="combo-clear hidden" id="recvProductClear"
                 onclick="comboClear()" data-text-aria="receive.comboClearAria" aria-label="ล้างการเลือก">✕</button>
-        <span class="combo-chev" aria-hidden="true">▾</span>
+        <span class="combo-chev" aria-hidden="true"></span>
         <div class="combo-list hidden" id="recvProductList" role="listbox"></div>
       </div>
       <select id="recvProductSel" class="hidden" tabindex="-1" aria-hidden="true">
         <option value="" data-text="receive.loadingProducts">— กำลังโหลด... —</option>
       </select>
-      <button class="ghost mt10" onclick="toggleNewProduct()" data-ui-fill data-text="receive.newProductBtn">➕ สร้างชนิดใหม่</button>
+      <button class="ghost" onclick="toggleNewProduct()" data-ui-fill data-text="receive.newProductBtn">➕ สร้างชนิดใหม่</button>
 
       <!-- ฟอร์มชนิดใหม่ (hidden จนกว่าจะกด) -->
       <div id="newProductForm" class="hidden">
@@ -130,7 +130,7 @@
     </div>
 
     <!-- Card 2: รายละเอียดล็อต -->
-    <div class="card">
+    <div class="card recv-form">
       <h2 data-text="receive.lotTitle">🏷️ รายละเอียดล็อต</h2>
       <label data-text="receive.lotNoLabel">เลขล็อต (ข้างกล่อง) — ถ้ามี</label>
       <input id="recvLotNo" autocomplete="off" data-text-placeholder="receive.lotNoPlaceholder" placeholder="เช่น LOT-2026-A">
@@ -148,8 +148,8 @@
     <div id="recvResult" class="card hidden">
       <h2 data-text="receive.resultTitle">✅ รับเข้าสำเร็จ</h2>
       <div id="recvResultBody"></div>
-      <button class="green" id="printBtn" onclick="printLabels()" data-text="receive.printBtn">🖨️ พิมพ์ฉลาก</button>
-      <button class="ghost mt8" onclick="resetReceive()" data-text="receive.nextBtn">🔄 รับเข้าชุดถัดไป</button>
+      <button class="green" id="printBtn" data-ui-fill onclick="printLabels()" data-text="receive.printBtn">🖨️ พิมพ์ฉลาก</button>
+      <button class="ghost" data-ui-fill onclick="resetReceive()" data-text="receive.nextBtn">🔄 รับเข้าชุดถัดไป</button>
     </div>
 
     <!-- [T-033] ทางเข้าหน้าประวัติการปริ้น (html แยก — ปริ้นซ้ำได้ ไม่ต้อง login) -->
@@ -197,15 +197,17 @@
         <input id="admUom" autocomplete="off">
         <label data-text="admin.vbcLabel">barcode กล่อง (vendor) — ถ้ามี</label>
         <input id="admVbc" autocomplete="off">
-        <button class="green" id="admSaveBtn" onclick="admSaveProduct()" data-text="admin.saveBtn">💾 บันทึกการแก้ไข</button>
-        <div class="row">
+        <button class="green" id="admSaveBtn" data-ui-fill onclick="admSaveProduct()" data-text="admin.saveBtn">💾 บันทึกการแก้ไข</button>
+        <hr class="div">
+        <div class="sub-label" data-text="admin.riskHead">สถานะและการลบ</div>
+        <div class="row" data-ui-fill>
           <button class="ghost" id="admToggleActiveBtn" onclick="admToggleActive()">🚫 ปิดใช้งาน</button>
-          <button class="ghost" id="admDeleteBtn" onclick="admDeleteProduct()" data-text="admin.deleteBtn">🗑️ ลบถาวร</button>
+          <button class="ghost risk" id="admDeleteBtn" onclick="admDeleteProduct()" data-text="admin.deleteBtn">🗑️ ลบถาวร</button>
         </div>
         <!-- [T-073] ล้างทั้งชนิด (Product+Lot+Unit) — บังคับเหตุผล · server block ถ้าเคยเบิก (ADR-0006) -->
         <label data-text="admin.purgeReasonLabel">เหตุผลที่ล้างทั้งหมด * (บันทึกลงประวัติ)</label>
         <input id="admPurgeReason" autocomplete="off" data-text-placeholder="admin.purgeReasonPh" placeholder="เช่น คีย์ผิดตั้งแต่ต้น / สร้างชนิดซ้ำ">
-        <button class="danger" id="admPurgeBtn" onclick="admPurgeProduct()" data-text="admin.purgeBtn">🧹 ล้างทั้งหมด</button>
+        <button class="ghost risk" id="admPurgeBtn" data-ui-fill onclick="admPurgeProduct()" data-text="admin.purgeBtn">🧹 ล้างทั้งหมด</button>
       </div>
     </div>
 
@@ -217,7 +219,7 @@
       <input id="admVoidBc" autocomplete="off" data-text-placeholder="admin.unitPlaceholder" placeholder="ยิง / พิมพ์ unit_barcode">
       <label data-text="admin.reasonLabel">เหตุผล * (บันทึกลงประวัติ)</label>
       <input id="admVoidReason" autocomplete="off" data-text-placeholder="admin.reasonPlaceholder" placeholder="เช่น รับเข้าซ้ำ / คีย์ผิดชนิด">
-      <button class="ghost" id="admVoidBtn" onclick="admVoid()" data-text="admin.voidBtn">🚮 ยกเลิกกล่องนี้</button>
+      <button class="ghost risk" id="admVoidBtn" data-ui-fill onclick="admVoid()" data-text="admin.voidBtn">🚮 ยกเลิกกล่องนี้</button>
     </div>
 
     <!-- Card 3: คืนสต๊อก (unissue) -->
@@ -228,14 +230,14 @@
       <input id="admUnissueBc" autocomplete="off" data-text-placeholder="admin.unitPlaceholder" placeholder="ยิง / พิมพ์ unit_barcode">
       <label data-text="admin.reasonLabel">เหตุผล * (บันทึกลงประวัติ)</label>
       <input id="admUnissueReason" autocomplete="off" data-text-placeholder="admin.reasonPlaceholder" placeholder="เช่น ยิงผิดกล่อง / ยกเลิกงาน">
-      <button class="ghost" id="admUnissueBtn" onclick="admUnissue()" data-text="admin.unissueBtn">↩️ คืนสต๊อกกล่องนี้</button>
+      <button class="ghost" id="admUnissueBtn" data-ui-fill onclick="admUnissue()" data-text="admin.unissueBtn">↩️ คืนสต๊อกกล่องนี้</button>
     </div>
 
     <!-- กล่องยืนยัน 2 ชั้น (แชร์ทุกการ์ด — โผล่เมื่อกดปุ่ม destructive) -->
     <div id="admConfirm" class="card confirm-box hidden">
       <div class="sub-label" data-text="admin.confirmHead">ยืนยันการทำรายการ</div>
       <div id="admConfirmText"></div>
-      <div class="row">
+      <div class="row" data-ui-fill>
         <button class="danger" id="admConfirmYesBtn" onclick="admConfirmYes()" data-text="admin.confirmBtn">✔ ยืนยัน</button>
         <button class="ghost" onclick="adminCancelConfirm()" data-text="admin.cancelBtn">ยกเลิก</button>
       </div>
@@ -248,11 +250,12 @@
 <!-- พื้นที่พิมพ์ฉลาก (T-008) — ซ่อนบนจอ แสดงเฉพาะตอน window.print() -->
 <div id="printArea"></div>
 
-<!-- T-030: JS แตกเป็นไฟล์ — ลำดับสำคัญ (app-text -> api -> app) และต้องอยู่ท้าย body (มี addEventListener นอก DOMContentLoaded) -->
-<script src="app-text.js?v=20261222a"></script>
+<!-- T-030: JS แตกเป็นไฟล์ — ลำดับสำคัญ (app-text -> api -> labels -> show-more -> stock-form -> app) และต้องอยู่ท้าย body (มี addEventListener นอก DOMContentLoaded) -->
+<script src="app-text.js?v=20261224c"></script>
 <script src="api.js?v=20261130c"></script>
-<script src="labels.js?v=20260613"></script>
+<script src="labels.js?v=20261224c"></script>
+<script src="show-more.js?v=20261222a"></script>
 <script src="stock-form.js?v=20261224b"></script>
-<script src="app.js?v=20261224b"></script>
+<script src="app.js?v=20261224c"></script>
 </body>
 </html>

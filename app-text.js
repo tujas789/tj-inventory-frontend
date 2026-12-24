@@ -1,4 +1,4 @@
-/* app-text.js — APP_TEXT + t()/tf()/applyAppText() (แตกจาก index.html — T-030) */
+/* app-text.js — APP_TEXT + t()/tf()/segs()/fmtExpiry()/applyAppText() (แตกจาก index.html — T-030) */
 /* ============================================================
    APP_TEXT — รวมข้อความ UI ทั้งหมดไว้จุดเดียว
    ============================================================ */
@@ -23,10 +23,10 @@ const APP_TEXT = {
   },
   header: { logout: 'ออก' },
   issue: {
-    title:       '🫗 เบิกจ่าย — ยิง barcode ตัดสต๊อกทันที',
+    title:       '🫗 ยิง barcode ตัดสต๊อก',
     placeholder: 'ยิง / พิมพ์ unit_barcode แล้ว Enter',
     submitBtn:   'ตัดสต๊อก (Enter)',
-    savingBtn:   '⏳ กำลังตัดสต๊อก… รอสักครู่',   // [T-071] แทนที่ text ปุ่มระหว่างรอ server (คู่กับ receive.savingBtn)
+    savingBtn:   '⏳ กำลังตัด…',   // [T-071] แทนที่ text ปุ่มระหว่างรอ server (คู่กับ receive.savingBtn)
     camBtn:      '📸 ใช้กล้อง',
     camBtnClose: '✖ ปิดกล้อง',
     okTpl:       '✅ ตัดสต๊อก: {name}',
@@ -80,7 +80,7 @@ const APP_TEXT = {
     scannedTpl:         '📸 สแกนได้: {code} — กำลังค้นหาชนิด...',
     pickLabel:          'หรือเลือกจากรายการ',
     // [T-075] combobox — พิมพ์ค้นหา + เลือกจากลิสต์ ในช่องเดียว
-    comboPlaceholder:   'พิมพ์ชื่อ/รหัส เพื่อค้นหา — หรือแตะเพื่อดูทั้งหมด',
+    comboPlaceholder:   'ค้นหาชื่อหรือรหัส',
     comboClearAria:     'ล้างการเลือก',
     comboEmptyTpl:      'ไม่พบ "{q}" — ถ้าเป็นของใหม่ กด ➕ สร้างชนิดใหม่ ด้านล่าง',
     comboPinnedTag:     '📦 ตรงบาร์โค้ด',     // [T-077] ป้ายชนิดที่สแกนเจอ (ลอยบนสุดของลิสต์)
@@ -118,7 +118,7 @@ const APP_TEXT = {
     savingBtn:          '⏳ กำลังบันทึก… (ใช้เวลาหลายวินาที)',   // [T-070] แทนที่ text ปุ่มระหว่างรอ server
     okTpl:              '✅ รับเข้า {n} ชิ้น สำเร็จ',
     resultTitle:        '✅ รับเข้าสำเร็จ',
-    resultMetaTpl:      'Lot {lot} &nbsp;·&nbsp; รับเข้า {n} ชิ้น &nbsp;·&nbsp; txn {txn}',
+    resultMetaTpl:      'Lot {lot} · รับเข้า {n} ชิ้น · txn {txn}',
     barcodeListHead:    'unit_barcode ที่สร้าง:',
     printBtn:           '🖨️ พิมพ์ฉลาก',
     printBtnTpl:        '🖨️ พิมพ์ฉลาก {n} ดวง',
@@ -152,9 +152,9 @@ const APP_TEXT = {
     unit:              'ชิ้น',
     lotsLoading:       'กำลังโหลดรายล็อต...',
     lotsLoadFail:      'โหลดรายล็อตไม่ได้',
-    lotsHead:          'รายล็อต (หมดอายุก่อน → หลัง) — กดที่ล็อตเพื่อดูรายชิ้น',
+    lotsHead:          'เรียงตามวันหมดอายุ · กดล็อตเพื่อดูรายชิ้น',
     noLots:            '— ไม่มีล็อต —',
-    lotExpiryTpl:      '· หมดอายุ {exp}',
+    lotExpiryTpl:      'หมดอายุ {exp}',
     unitsLoading:      'กำลังโหลดรายชิ้น...',
     unitsLoadFail:     'โหลดรายชิ้นไม่ได้',
     noUnits:           '— ไม่มีชิ้นในล็อตนี้ —',
@@ -178,6 +178,7 @@ const APP_TEXT = {
     saveOk:             '✅ บันทึกการแก้ไขแล้ว',
     deactivateBtn:      '🚫 ปิดใช้งาน',
     activateBtn:        '✅ เปิดใช้งาน',
+    riskHead:           'สถานะและการลบ',
     deleteBtn:          '🗑️ ลบถาวร',
     purgeBtn:           '🧹 ล้างทั้งหมด',
     purgeReasonLabel:   'เหตุผลที่ล้างทั้งหมด * (บันทึกลงประวัติ)',
@@ -222,14 +223,23 @@ const APP_TEXT = {
   expiry: {
     title:      '⏳ ล็อตใกล้หมดอายุ',
     refreshBtn: '🔄 รีเฟรช',
-    summaryTpl: 'เกณฑ์เตือน ≤ <b>{warn}</b> วัน &nbsp;·&nbsp; 🔴 หมดอายุแล้ว <b>{expired}</b> &nbsp;·&nbsp; 🟡 ใกล้หมด <b>{warnCount}</b>',
+    summaryTpl: 'เกณฑ์เตือน ≤ <b>{warn}</b> วัน · 🔴 หมดอายุแล้ว <b>{expired}</b> · 🟡 ใกล้หมด <b>{warnCount}</b>',
     emptyTpl:   '🎉 ไม่มีล็อตใกล้หมดอายุ (ภายใน {warn} วัน)',
-    metaTpl:    'Lot {lot} • หมดอายุ {exp} • คงเหลือ {n} ชิ้น',
+    metaTpl:    'Lot {lot} · หมดอายุ {exp} · คงเหลือ {n} ชิ้น',
+    shortMetaTpl: 'Lot {lot} · {exp} · {n} ชิ้น',   // dashboard
   },
 };
 
 function t(path){ return path.split('.').reduce((o,k)=>(o&&o[k]!==undefined)?o[k]:undefined, APP_TEXT); }
 function tf(tpl, vars){ return String(tpl).replace(/\{(\w+)\}/g,(_,k)=>vars[k]!==undefined?vars[k]:'{'+k+'}'); }
+/* [T-100] บรรทัดรายละเอียดที่ท่อนไม่ขาดกลาง — caller ส่งค่าที่ esc() แล้ว */
+function segs(tpl, vars){ return tf(tpl, vars).split(' · ').map(s=>'<span class="seg">'+s+'</span>').join(' · '); }
+/** แปลง 'YYYY-MM-DD' → 'DD/MM/YY' (ฉลาก + ทุกวันที่บนจอ) */
+function fmtExpiry(d){
+  const p=String(d||'').split('-');
+  if(p.length!==3) return d||'';
+  return p[2]+'/'+p[1]+'/'+p[0].slice(2);
+}
 function applyAppText(){
   document.querySelectorAll('[data-text]').forEach(el=>{ const v=t(el.getAttribute('data-text')); if(typeof v==='string') el.textContent=v; });
   document.querySelectorAll('[data-text-placeholder]').forEach(el=>{ const v=t(el.getAttribute('data-text-placeholder')); if(typeof v==='string') el.placeholder=v; });
