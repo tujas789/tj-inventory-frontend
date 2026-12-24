@@ -435,6 +435,35 @@
     .topbar-brand{ font-size: 24px; }
     .kpi-value{ font-size: 32px; }
     @media (max-width: 560px) { .topbar-brand{ font-size: 20px; } }
+    /* ─── [T-099] ปุ่มปริ้น + ใบสต๊อก A4 ─── */
+    .panel-actions { display: flex; align-items: center; }
+    @media (max-width: 380px) { .panel-actions .panel-action { padding-inline: 6px; } .panel-actions .panel-action > span { display: none; } }   /* จอ 360: ตัดไอคอน ให้ชื่อการ์ด + 2 ปุ่มอยู่บรรทัดเดียว */
+    .panel-action:disabled { opacity: .6; cursor: progress; }
+    .print-msg { padding: 10px 24px; font-size: 14px; color: var(--red-ink); border-bottom: 1px solid var(--border); }
+    #stockSheet { display: none; }
+    /* ขนาดเป็น pt สำหรับกระดาษ — ตั้งใจไม่ใช้สเกลจอ 12/14/16/20/24 */
+    @media print {
+      body.print-sheet { background: #fff; color: #000; line-height: 1.35; }
+      body.print-sheet > *:not(#stockSheet) { display: none !important; }
+      body.print-sheet > #stockSheet { display: block; }
+      #stockSheet h1 { font-size: 15pt; font-weight: 600; }
+      #stockSheet p { font-size: 10pt; margin-bottom: 3mm; }
+      #stockSheet table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 10pt; }   /* fixed = ชื่อยาวแค่ไหนก็ไม่บีบช่อง barcode */
+      #stockSheet thead { display: table-header-group; }   /* หัวตารางขึ้นทุกหน้า */
+      #stockSheet tr { break-inside: avoid; }
+      #stockSheet th, #stockSheet td { border: 0.2mm solid #555; padding: 1mm 1.5mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+      #stockSheet th { font-size: 9pt; font-weight: 600; white-space: nowrap; }
+      #stockSheet th:nth-child(1) { width: 12mm; } #stockSheet th:nth-child(3) { width: 16mm; }
+      #stockSheet th:nth-child(4) { width: 15mm; } #stockSheet th:nth-child(5) { width: 98mm; }
+      #stockSheet .num { text-align: center; }
+      #stockSheet .qty { font-weight: 600; font-size: 11pt; }
+      #stockSheet .codes { font-family: var(--font-mono); font-size: 9pt; }
+      #stockSheet .codes span { display: inline-block; margin-right: 1.5mm; }
+    }
+  </style>
+  <!-- [T-099] เปิดใช้เฉพาะตอนปริ้นใบ (setSheetMode) — ไม่งั้น Ctrl+P ธรรมดาโดนบังคับ A4 แนวตั้งไปด้วย -->
+  <style id="sheetPage" media="not all">
+    @page { size: A4 portrait; margin: 12mm 12mm 14mm; @bottom-right { content: "หน้า " counter(page) " / " counter(pages); font: 9pt sans-serif; } }
   </style>
 </head>
 <body>
@@ -545,10 +574,16 @@
   <div class="panel reveal" style="--delay:0ms; margin-top:24px;">
     <div class="panel-head">
       <span class="panel-title">สต๊อกแยกชนิด</span>
-      <button class="panel-action" onclick="loadOverview()">
-        <span>🔄</span> รีเฟรช
-      </button>
+      <div class="panel-actions">
+        <button class="panel-action" id="printStockBtn" onclick="printStockSheet()">
+          <span>🖨️</span> ปริ้น A4
+        </button>
+        <button class="panel-action" onclick="loadOverview()">
+          <span>🔄</span> รีเฟรช
+        </button>
+      </div>
     </div>
+    <div class="print-msg hidden" id="printMsg" role="alert"></div>
     <div class="search-wrap">
       <input class="search-input" type="search" placeholder="ค้นหาชนิดน้ำยา..." id="stockSearch" oninput="filterStockTable()">
     </div>
@@ -587,10 +622,14 @@
 
 </main>
 
+<!-- [T-099] ใบสต๊อก A4 — ว่างและซ่อนบนจอ · printStockSheet() เติมแล้วสั่งพิมพ์ -->
+<section id="stockSheet"></section>
+
 <!-- [T-088] ใช้ API layer กลางร่วมกับหน้าแอป (สวิตช์ ?backend= · ?demo · timeout มาด้วย) -->
 <script src="app-text.js?v=20261222a"></script>
 <script src="api.js?v=20261130c"></script>
 <script src="show-more.js?v=20261222a"></script>
+<script src="stock-form.js?v=20261224b"></script>
 <script>
 const MORE = { btnClass: 'panel-action' };   // [T-091] ปุ่มดูเพิ่มหน้าตาเดียวกับปุ่มรีเฟรชของการ์ด
 /* ──────────────────────────────
@@ -626,15 +665,13 @@ function updateKPI(stockRes, expiryRes) {
 // [T-088] สต๊อก + หมดอายุ + KPI โหลดพร้อมกันรอบเดียว — KPI กับรายการใช้ข้อมูลก้อนเดียวกัน (เดิมขอ expiringLots 2 รอบ)
 //   ฝั่งไหนล้ม ฝั่งนั้นขึ้น error ของตัวเอง อีกฝั่งยังโชว์ได้
 function loadOverview() {
+  document.getElementById('printMsg').classList.add('hidden');
   lotCache = {};   // รีเฟรช = ล็อตที่เคยกางต้องโหลดใหม่ (ไม่งั้นโชว์ยอดเก่า)
   document.getElementById('stockTableWrap').innerHTML = skeletonRows(5);
-  // stockByProduct ไม่มีหน่วยนับ → ขอ getProducts มาจับคู่ (หน่วยโหลดไม่ได้ = โชว์ — แต่ตารางยังขึ้น)
-  const stockP = Promise.all([apiGet('stockByProduct'), apiGet('getProducts').catch(() => null)])
-    .then(([res, prod]) => {
+  const stockP = fetchStock()
+    .then(res => {
       if (!res || !res.ok) { stockFailed(res?.error); return null; }
-      const uom = {};
-      ((prod && prod.ok && prod.products) || []).forEach(p => { uom[p.product_id] = p.unit_of_measure; });
-      stockRows = (res.rows || []).map(r => Object.assign({ unit_of_measure: uom[r.product_id] }, r));
+      stockRows = res.rows;
       renderStockTable(stockRows);
       renderOutOfStock(stockRows);
       return res;
@@ -650,6 +687,19 @@ function loadOverview() {
   return Promise.all([stockP, expiryP]).then(([st, ex]) => { updateKPI(st, ex);
     if (st && ex) updateTimestamp();   // [T-096] โหลดล้ม = ยอดบนจอยังเป็นของเก่า ห้ามขึ้นเวลาใหม่
   });
+}
+
+// stockByProduct ไม่มีหน่วยนับ → ขอ getProducts มาจับคู่ (หน่วยโหลดไม่ได้ = โชว์ — แต่ตารางยังขึ้น)
+// [T-099] แถวเรียงตามใบคงเหลือ (stock-form.js) เหมือนแท็บสต๊อก
+function fetchStock() {
+  return Promise.all([apiGet('stockByProduct'), apiGet('getProducts').catch(() => null)])
+    .then(([res, prod]) => {
+      if (!res || !res.ok) return res;
+      const uom = {};
+      ((prod && prod.ok && prod.products) || []).forEach(p => { uom[p.product_id] = p.unit_of_measure; });
+      const rows = (res.rows || []).map(r => Object.assign({ unit_of_measure: uom[r.product_id] }, r));
+      return Object.assign({}, res, { rows: sortByFormNo(rows) });
+    });
 }
 
 // ตาราง + กล่องหมดสต๊อกพึ่งข้อมูลก้อนเดียวกัน → ล้มก็ต้องบอกทั้งคู่ (ไม่งั้นกล่องค้าง "กำลังโหลด")
@@ -795,6 +845,93 @@ function filterStockTable() {
     if (next && next.classList.contains('lot-expand-row')) next.classList.add('hidden');
   });
   limitList('stockTableWrap', '.stock-table tbody tr[data-name]', MORE);   // [T-091] ผลค้นหาก็โชว์ทีละ 10
+}
+
+/* ──────────────────────────────
+   [T-099] ใบสต๊อก A4 — ทุกชนิดตามลำดับในใบ + เลข barcode ของกล่องที่ยังอยู่
+   ────────────────────────────── */
+const PRINT_PARALLEL = 6;   // ขอพร้อมกันกี่ชนิด (ชนิดละ 1 + จำนวนล็อตที่มีของ request)
+
+function okOrThrow(res) {
+  if (!res || !res.ok) throw new Error((res && res.error) || 'โหลดข้อมูลไม่ได้');
+  return res;
+}
+
+// barcode ที่ยัง in_stock ของชนิดนี้ เรียงล็อตที่หมดอายุก่อนขึ้นก่อน
+// run.live = false (ชนิดอื่นโหลดล้ม) → เลิกขอล็อตที่เหลือ
+async function loadBarcodes(pid, run) {
+  const { lots, total } = okOrThrow(await apiGet('stockByLot', { product_id: pid }));
+  // total นับกล่องตามชนิด · ยอดล็อตนับตามล็อต — ไม่เท่ากัน = มีกล่องผูกล็อตผิดชนิด ใบจะขาดเลขไปเงียบๆ
+  if (total !== lots.reduce((s, l) => s + l.in_stock, 0))
+    throw new Error(`ยอดของ ${pid} ไม่ตรงกับรายล็อต ถ้ากดใหม่แล้วยังขึ้น ให้แจ้งแอดมิน`);
+  const out = [];
+  for (const l of lots.filter(l => l.in_stock > 0)) {
+    if (!run.live) break;
+    const { units } = okOrThrow(await apiGet('getUnitsByLot', { lot_id: l.lot_id }));
+    units.filter(u => u.status === 'in_stock').forEach(u => out.push(u.unit_barcode));
+  }
+  return out;
+}
+
+async function printStockSheet() {
+  const btn = document.getElementById('printStockBtn');
+  const msg = document.getElementById('printMsg');
+  const label = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = 'กำลังเตรียม…';
+  msg.classList.add('hidden');
+  const run = { live: true };
+  const asOf = new Date();   // เวลาบนใบ = ตอนเริ่มโหลด
+  try {
+    const stock = okOrThrow(await fetchStock());   // โหลดใหม่ทุกครั้ง — หน้าที่เปิดค้างไว้อาจเป็นยอดเก่า
+    const rows = stock.rows.map(r => Object.assign({ barcodes: [] }, r));
+    const queue = rows.filter(r => r.in_stock > 0);
+    const kinds = queue.length;
+    let done = 0;
+    await Promise.all(Array.from({ length: PRINT_PARALLEL }, async () => {
+      for (let r; run.live && (r = queue.shift());) {
+        r.barcodes = await loadBarcodes(r.product_id, run);
+        if (run.live) btn.textContent = `เตรียม ${++done}/${kinds}`;
+      }
+    }));
+    document.getElementById('stockSheet').innerHTML = stockSheetHtml(rows, asOf);
+    setSheetMode(true);
+    window.print();
+  } catch (e) {   // โหลดไม่ครบ = ไม่ปริ้นเลย กันได้ใบที่ barcode ขาดโดยไม่รู้ตัว
+    run.live = false;   // หยุดขอที่เหลือ และห้ามคำตอบที่มาช้าเขียนทับปุ่ม
+    msg.textContent = 'ปริ้นไม่ได้ ลองกดใหม่อีกครั้ง: ' + e.message;
+    msg.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = label;
+  }
+}
+// ปิดหน้าต่างพิมพ์แล้ว Ctrl+P ต้องกลับไปพิมพ์หน้า dashboard ตามปกติ
+function setSheetMode(on) {
+  document.body.classList.toggle('print-sheet', on);
+  document.getElementById('sheetPage').media = on ? 'print' : 'not all';
+}
+window.addEventListener('afterprint', () => setSheetMode(false));
+
+// คงเหลือ = จำนวน barcode ที่พิมพ์จริงในแถวนั้น → ตัวเลขกับรายการไม่มีทางขัดกัน แม้มีคนเบิกระหว่างโหลด
+function stockSheetHtml(rows, asOf) {
+  const total = rows.reduce((s, r) => s + r.barcodes.length, 0);
+  const at = asOf.toLocaleString('th-TH', { dateStyle: 'long', timeStyle: 'short' });
+  return `
+    <h1>สต๊อกคงเหลือ TJ Inventory</h1>
+    <p>ข้อมูล ณ ${esc(at)} · ${rows.length} ชนิด · รวม ${total} ชิ้น</p>
+    <table>
+      <thead><tr><th>ลำดับ<br>ในใบ</th><th>รายการ</th><th>หน่วย</th><th>คงเหลือ</th><th>เลข barcode ที่เหลือ</th></tr></thead>
+      <tbody>${rows.map(r => `
+        <tr>
+          <td class="num">${STOCK_FORM_NO[r.product_id] || '—'}</td>
+          <td>${esc(r.name)}</td>
+          <td>${esc(r.unit_of_measure || '—')}</td>
+          <td class="num qty">${r.barcodes.length}</td>
+          <td class="codes">${r.barcodes.map(b => `<span>${esc(b)}</span>`).join(' ') || '—'}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
 }
 
 /* ──────────────────────────────
